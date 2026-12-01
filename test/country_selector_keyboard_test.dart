@@ -53,7 +53,8 @@ void main() {
       await tester.pump();
 
       tester.view.viewInsets = const FakeViewPadding(bottom: 336 * 3);
-      for (var frame = 0; frame < 4; frame++) {
+      // the picker waits for the keyboard to settle, then scrolls, animated
+      for (var frame = 0; frame < 8; frame++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
 
@@ -96,7 +97,8 @@ void main() {
       await tester.pump();
 
       tester.view.viewInsets = const FakeViewPadding(bottom: 336 * 3);
-      for (var frame = 0; frame < 4; frame++) {
+      // the picker waits for the keyboard to settle, then scrolls, animated
+      for (var frame = 0; frame < 8; frame++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
 
@@ -114,4 +116,53 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     },
   );
+
+  // E-Bill-frontend#2578: following the keyboard frame by frame jumped the page
+  testWidgets('the page holds still while the keyboard slides in, then moves '
+      'once, one way', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    tester.view.physicalSize = const Size(1125, 2436);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(_app(controller, scrolls: true));
+    await tester.tap(find.text('Country'));
+    for (var frame = 0; frame < 4; frame++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    double offset() => tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .pixels;
+
+    final before = offset();
+    final during = <double>[];
+
+    // the keyboard rises over ~250 ms, a new inset every frame
+    for (var step = 1; step <= 15; step++) {
+      tester.view.viewInsets = FakeViewPadding(bottom: 336 * 3 * step / 15);
+      await tester.pump(const Duration(milliseconds: 16));
+      during.add(offset());
+    }
+
+    expect(during, everyElement(before));
+
+    final after = <double>[];
+    for (var frame = 0; frame < 40; frame++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      after.add(offset());
+    }
+
+    for (var i = 1; i < after.length; i++) {
+      expect(after[i], greaterThanOrEqualTo(after[i - 1]));
+    }
+
+    debugDefaultTargetPlatformOverride = null;
+  });
 }

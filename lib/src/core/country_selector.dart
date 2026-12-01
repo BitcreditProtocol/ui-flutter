@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:bitcr_ui/src/theme/colors.dart';
@@ -65,6 +66,11 @@ class _CountrySelectorState extends State<CountrySelector>
   ({bool isBelow, double maxHeight, double width})? _position;
 
   static const _roomBelow = 220.0;
+  static const _settleDelay = Duration(milliseconds: 120);
+  static const _scrollDuration = Duration(milliseconds: 200);
+  static const _scrollCurve = Curves.easeOutCubic;
+  Timer? _settle;
+  var _alignment = 0;
   static const _topBarClearance = 56.0;
 
   static bool get _isPhone =>
@@ -89,6 +95,7 @@ class _CountrySelectorState extends State<CountrySelector>
 
   @override
   void dispose() {
+    _settle?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     widget.controller.removeListener(_syncField);
     _search.dispose();
@@ -98,25 +105,42 @@ class _CountrySelectorState extends State<CountrySelector>
 
   @override
   void didChangeMetrics() {
-    if (_portal.isShowing) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _keepVisible());
-    }
-  }
+    if (!_portal.isShowing) return;
 
-  void _keepVisible() {
-    final trigger = _trigger.currentContext;
-    if (!mounted || trigger == null) return;
-
-    Scrollable.ensureVisible(
-      trigger,
-      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-    );
-    _makeRoomBelow();
     WidgetsBinding.instance.addPostFrameCallback((_) => _reposition());
+
+    _settle?.cancel();
+    _settle = Timer(_settleDelay, _keepVisible);
   }
 
-  void _makeRoomBelow() {
-    if (!_isPhone) return;
+  void _keepVisible() => _align(centered: false);
+
+  Future<void> _align({required bool centered}) async {
+    final trigger = _trigger.currentContext;
+    if (!mounted || trigger == null || !_portal.isShowing) return;
+
+    final alignment = ++_alignment;
+    bool isCurrent() => mounted && alignment == _alignment;
+
+    await Scrollable.ensureVisible(
+      trigger,
+      alignment: centered ? 0.5 : 0,
+      alignmentPolicy: centered
+          ? ScrollPositionAlignmentPolicy.explicit
+          : ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      duration: _scrollDuration,
+      curve: _scrollCurve,
+    );
+    if (!isCurrent()) return;
+
+    await _makeRoomBelow();
+    if (!isCurrent()) return;
+
+    _reposition();
+  }
+
+  Future<void> _makeRoomBelow() async {
+    if (!_isPhone || !mounted) return;
 
     final trigger = _trigger.currentContext;
     final box = trigger?.findRenderObject() as RenderBox?;
@@ -134,8 +158,10 @@ class _CountrySelectorState extends State<CountrySelector>
 
     if (missing <= 0) return;
 
-    position.jumpTo(
+    await position.animateTo(
       math.min(position.pixels + missing + 16, position.maxScrollExtent),
+      duration: _scrollDuration,
+      curve: _scrollCurve,
     );
   }
 
@@ -158,17 +184,14 @@ class _CountrySelectorState extends State<CountrySelector>
     final trigger = _trigger.currentContext;
     if (trigger == null) return;
 
-    Scrollable.ensureVisible(trigger, alignment: 0.5);
     _reposition();
     setState(_portal.show);
     _searchFocus.requestFocus();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _makeRoomBelow();
-      WidgetsBinding.instance.addPostFrameCallback((_) => _reposition());
-    });
+    _align(centered: true);
   }
 
   void _close() {
+    _settle?.cancel();
     if (!_portal.isShowing) return;
 
     _searchFocus.unfocus();
