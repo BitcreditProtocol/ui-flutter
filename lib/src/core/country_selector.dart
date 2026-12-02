@@ -71,6 +71,12 @@ class _CountrySelectorState extends State<CountrySelector>
   static const _scrollCurve = Curves.easeOutCubic;
   Timer? _settle;
   var _alignment = 0;
+
+  static const _revealFallback = Duration(milliseconds: 600);
+  static const _fadeDuration = Duration(milliseconds: 120);
+  var _isRevealed = true;
+  var _sawKeyboard = false;
+  Timer? _reveal;
   static const _topBarClearance = 56.0;
 
   static bool get _isPhone =>
@@ -96,6 +102,7 @@ class _CountrySelectorState extends State<CountrySelector>
   @override
   void dispose() {
     _settle?.cancel();
+    _reveal?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     widget.controller.removeListener(_syncField);
     _search.dispose();
@@ -106,6 +113,8 @@ class _CountrySelectorState extends State<CountrySelector>
   @override
   void didChangeMetrics() {
     if (!_portal.isShowing) return;
+
+    _sawKeyboard = true;
 
     WidgetsBinding.instance.addPostFrameCallback((_) => _reposition());
 
@@ -137,6 +146,14 @@ class _CountrySelectorState extends State<CountrySelector>
     if (!isCurrent()) return;
 
     _reposition();
+    _show();
+  }
+
+  void _show() {
+    _reveal?.cancel();
+    if (!mounted || _isRevealed || !_portal.isShowing) return;
+
+    setState(() => _isRevealed = true);
   }
 
   Future<void> _makeRoomBelow() async {
@@ -185,13 +202,25 @@ class _CountrySelectorState extends State<CountrySelector>
     if (trigger == null) return;
 
     _reposition();
+    _isRevealed = !_isPhone;
+    _sawKeyboard = false;
     setState(_portal.show);
     _searchFocus.requestFocus();
-    _align(centered: true);
+
+    if (_isRevealed) {
+      _align(centered: true);
+      return;
+    }
+
+    _reveal?.cancel();
+    _reveal = Timer(_revealFallback, () {
+      if (!_sawKeyboard) _keepVisible();
+    });
   }
 
   void _close() {
     _settle?.cancel();
+    _reveal?.cancel();
     if (!_portal.isShowing) return;
 
     _searchFocus.unfocus();
@@ -302,6 +331,20 @@ class _CountrySelectorState extends State<CountrySelector>
         ? (Alignment.bottomCenter, Alignment.topCenter, const Offset(0, 6))
         : (Alignment.topCenter, Alignment.bottomCenter, const Offset(0, -6));
 
+    return IgnorePointer(
+      ignoring: !_isRevealed,
+      child: AnimatedOpacity(
+        opacity: _isRevealed ? 1 : 0,
+        duration: _fadeDuration,
+        child: _placePanel(position, anchor),
+      ),
+    );
+  }
+
+  Widget _placePanel(
+    ({bool isBelow, double maxHeight, double width}) position,
+    (Alignment, Alignment, Offset) anchor,
+  ) {
     return Align(
       alignment: Alignment.topLeft,
       child: CompositedTransformFollower(

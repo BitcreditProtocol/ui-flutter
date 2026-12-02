@@ -53,8 +53,9 @@ void main() {
       await tester.pump();
 
       tester.view.viewInsets = const FakeViewPadding(bottom: 336 * 3);
-      // the picker waits for the keyboard to settle, then scrolls, animated
-      for (var frame = 0; frame < 8; frame++) {
+      // the picker waits for the keyboard to settle, scrolls, animated, and
+      // only then shows the list
+      for (var frame = 0; frame < 10; frame++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
 
@@ -97,8 +98,9 @@ void main() {
       await tester.pump();
 
       tester.view.viewInsets = const FakeViewPadding(bottom: 336 * 3);
-      // the picker waits for the keyboard to settle, then scrolls, animated
-      for (var frame = 0; frame < 8; frame++) {
+      // the picker waits for the keyboard to settle, scrolls, animated, and
+      // only then shows the list
+      for (var frame = 0; frame < 10; frame++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
 
@@ -162,6 +164,67 @@ void main() {
     for (var i = 1; i < after.length; i++) {
       expect(after[i], greaterThanOrEqualTo(after[i - 1]));
     }
+
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  // E-Bill-frontend#2578: shown at once, the list was resized and moved while
+  // the keyboard came up
+  testWidgets('on a phone the list appears once the keyboard has settled, '
+      'and then stays put', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    tester.view.physicalSize = const Size(1125, 2436);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(_app(controller, scrolls: true));
+    await tester.tap(find.text('Country'));
+    await tester.pump();
+
+    final list = find.text('Albania').hitTestable();
+
+    // the keyboard rises over ~250 ms; the list stays out of sight
+    for (var step = 1; step <= 15; step++) {
+      tester.view.viewInsets = FakeViewPadding(bottom: 336 * 3 * step / 15);
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(list, findsNothing);
+    }
+
+    for (var frame = 0; frame < 10; frame++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(list, findsOneWidget);
+
+    final shown = tester.getRect(find.byType(TextField).last);
+
+    for (var frame = 0; frame < 10; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.getRect(find.byType(TextField).last), shown);
+    }
+
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('without a keyboard the list still appears', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(_app(controller, scrolls: false));
+    await tester.tap(find.text('Country'));
+    for (var frame = 0; frame < 12; frame++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(find.text('Albania').hitTestable(), findsOneWidget);
 
     debugDefaultTargetPlatformOverride = null;
   });
