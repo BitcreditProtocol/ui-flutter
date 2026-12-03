@@ -49,7 +49,7 @@ export 'src/navigation/topbar.dart';
 export 'src/navigation/topbar_action_button.dart';
 export 'src/overlays/bottom_drawer.dart';
 export 'src/overlays/currency_selector.dart';
-export 'src/overlays/dropdown.dart';
+export 'src/overlays/dropdown.dart' hide menuShadows;
 export 'src/overlays/identity_switcher.dart';
 export 'src/overlays/selection_cards.dart';
 export 'src/overlays/selection_drawer.dart';

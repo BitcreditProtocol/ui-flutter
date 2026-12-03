@@ -299,11 +299,6 @@ final directories = <_widgetbook.WidgetbookNode>[
                 _bitcr_ui_widgetbook_use_cases_button_use_cases.buttonPrimary,
           ),
           _widgetbook.WidgetbookUseCase(
-            name: 'Secondary',
-            builder:
-                _bitcr_ui_widgetbook_use_cases_button_use_cases.buttonSecondary,
-          ),
-          _widgetbook.WidgetbookUseCase(
             name: 'Sizes',
             builder:
                 _bitcr_ui_widgetbook_use_cases_button_use_cases.buttonSizes,

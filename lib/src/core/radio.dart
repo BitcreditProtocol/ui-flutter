@@ -17,7 +17,7 @@ class AppRadio extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: colors.elevation200,
+        color: selected ? colors.brand50 : colors.elevation200,
         border: Border.all(
           color: selected ? colors.brand200 : colors.divider75,
         ),

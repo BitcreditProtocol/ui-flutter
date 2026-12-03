@@ -22,7 +22,8 @@ class FilterBadge extends StatelessWidget {
         onTap: onRemove,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 4, 8, 4),
+          height: 26,
+          padding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
           decoration: BoxDecoration(
             color: colors.elevation50,
             borderRadius: BorderRadius.circular(BitcrRadius.md),

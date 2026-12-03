@@ -3,18 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
-/// One use case per variant, so a reviewer can see the four side by side in
+/// One use case per variant, so a reviewer can see the three side by side in
 /// the nav tree without touching knobs.
 @widgetbook.UseCase(name: 'Primary', type: Button)
 Widget buttonPrimary(BuildContext context) =>
     Button(onPressed: () {}, child: const Text('Continue'));
-
-@widgetbook.UseCase(name: 'Secondary', type: Button)
-Widget buttonSecondary(BuildContext context) => Button(
-  variant: ButtonVariant.secondary,
-  onPressed: () {},
-  child: const Text('Continue'),
-);
 
 @widgetbook.UseCase(name: 'Outline', type: Button)
 Widget buttonOutline(BuildContext context) => Button(

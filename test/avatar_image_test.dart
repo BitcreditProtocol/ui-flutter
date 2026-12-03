@@ -60,13 +60,4 @@ void main() {
     expect(find.byType(Image), findsNothing);
     expect(find.text('AL'), findsOneWidget);
   });
-
-  testWidgets('xl is 64 so a profile header can use the scale', (tester) async {
-    await _pump(
-      tester,
-      const Avatar(name: 'Ada Lovelace', size: AvatarSize.xl),
-    );
-
-    expect(tester.getSize(find.byType(Avatar)), const Size(64, 64));
-  });
 }

@@ -3,11 +3,7 @@ import 'package:bitcr_ui/src/theme/radii.dart';
 import 'package:bitcr_ui/src/theme/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Which of the four button roles this is. [disabled] is reachable both as a
-/// variant and via the [Button.disabled] flag, so a call site can either pick
-/// the look or drive it from state.
-enum ButtonVariant { primary, secondary, outline, disabled }
-
+enum ButtonVariant { primary, outline, disabled }
 enum ButtonSize { large, medium, small }
 
 /// The standard action button: a flat [ElevatedButton] over the color tokens,
@@ -46,7 +42,6 @@ class Button extends StatelessWidget {
     final Color bg = switch (effectiveVariant) {
       ButtonVariant.disabled => colors.baseInactive,
       ButtonVariant.primary => colors.baseActive,
-      ButtonVariant.secondary => colors.elevation200,
       ButtonVariant.outline => Colors.transparent,
     };
     final Color fg =
@@ -54,7 +49,6 @@ class Button extends StatelessWidget {
         switch (effectiveVariant) {
           ButtonVariant.disabled => colors.textInactive,
           ButtonVariant.primary => colors.textActive,
-          ButtonVariant.secondary => colors.text100,
           ButtonVariant.outline => colors.text300,
         };
     final Color border =
@@ -62,21 +56,27 @@ class Button extends StatelessWidget {
         switch (effectiveVariant) {
           ButtonVariant.disabled => colors.baseInactive,
           ButtonVariant.primary => colors.baseActive,
-          ButtonVariant.secondary => colors.elevation200,
           ButtonVariant.outline => colors.text300,
         };
-    final EdgeInsets padding = switch (buttonSize) {
-      ButtonSize.large => const EdgeInsets.symmetric(
-        vertical: 16,
-        horizontal: 24,
+    final (
+      double height,
+      EdgeInsets padding,
+      TextStyle textStyle,
+    ) = switch (buttonSize) {
+      ButtonSize.large => (
+        52,
+        const EdgeInsets.symmetric(horizontal: 24),
+        context.bitcrText.textSmMedium(color: fg),
       ),
-      ButtonSize.medium => const EdgeInsets.symmetric(
-        vertical: 16,
-        horizontal: 24,
+      ButtonSize.medium => (
+        44,
+        const EdgeInsets.symmetric(horizontal: 20),
+        context.bitcrText.textSmMedium(color: fg),
       ),
-      ButtonSize.small => const EdgeInsets.symmetric(
-        vertical: 12,
-        horizontal: 20,
+      ButtonSize.small => (
+        38,
+        const EdgeInsets.symmetric(horizontal: 16),
+        context.bitcrText.textXsMedium(color: fg),
       ),
     };
 
@@ -85,6 +85,10 @@ class Button extends StatelessWidget {
       foregroundColor: WidgetStateProperty.all(fg),
       elevation: WidgetStateProperty.all(0),
       padding: WidgetStateProperty.all(padding),
+      minimumSize: WidgetStateProperty.all(Size(0, height)),
+      maximumSize: WidgetStateProperty.all(Size(double.infinity, height)),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: VisualDensity.standard,
       shape: WidgetStateProperty.all(
         RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(BitcrRadius.md),
@@ -92,9 +96,7 @@ class Button extends StatelessWidget {
         ),
       ),
       overlayColor: WidgetStateProperty.all(Colors.transparent),
-      textStyle: WidgetStateProperty.all(
-        context.bitcrText.textSmMedium(color: fg),
-      ),
+      textStyle: WidgetStateProperty.all(textStyle),
     );
 
     return ElevatedButton(

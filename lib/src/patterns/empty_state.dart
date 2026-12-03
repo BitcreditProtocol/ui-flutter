@@ -140,8 +140,10 @@ class EmptyState extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(BitcrRadius.md),
                 ),
+                minimumSize: const Size(0, 38),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
+                  horizontal: 16,
                   vertical: 10,
                 ),
               ),
@@ -150,11 +152,11 @@ class EmptyState extends StatelessWidget {
                 children: [
                   if (icon != null) ...[
                     Icon(icon, size: 16, color: colors.text300),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                   ],
                   Text(
                     label,
-                    style: context.bitcrText.textSmMedium(
+                    style: context.bitcrText.textXsMedium(
                       color: colors.text300,
                     ),
                   ),

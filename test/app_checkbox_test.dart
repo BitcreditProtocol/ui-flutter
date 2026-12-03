@@ -22,7 +22,7 @@ void main() {
     await pumpInApp(tester, const AppCheckbox(value: true));
 
     final colors = BitcrColors.light;
-    expect(find.byIcon(LucideIcons200.check), findsOneWidget);
+    expect(find.byIcon(LucideIcons300.check), findsOneWidget);
     expect(_decoration(tester).color, colors.brand50);
     expect(tester.getSize(find.byType(AppCheckbox)), const Size.square(20));
   });
@@ -30,7 +30,7 @@ void main() {
   testWidgets('unchecked is an empty box', (tester) async {
     await pumpInApp(tester, const AppCheckbox(value: false));
 
-    expect(find.byIcon(LucideIcons200.check), findsNothing);
+    expect(find.byIcon(LucideIcons300.check), findsNothing);
     expect(_decoration(tester).color, BitcrColors.light.elevation200);
   });
 }

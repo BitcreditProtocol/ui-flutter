@@ -1,6 +1,6 @@
 import 'package:bitcr_ui/src/theme/colors.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons_200.dart';
+import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 
 class AppCheckbox extends StatelessWidget {
   const AppCheckbox({super.key, required this.value});
@@ -21,7 +21,7 @@ class AppCheckbox extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
       ),
       child: value
-          ? Icon(LucideIcons200.check, size: 14, color: colors.brand200)
+          ? Icon(LucideIcons300.check, size: 14, color: colors.brand200)
           : null,
     );
   }

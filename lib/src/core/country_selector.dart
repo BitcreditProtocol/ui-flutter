@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:bitcr_ui/src/overlays/dropdown.dart' show menuShadows;
 import 'package:bitcr_ui/src/theme/colors.dart';
 import 'package:bitcr_ui/src/theme/text_styles.dart';
 import 'package:flutter/foundation.dart';
@@ -8,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons_200.dart';
 
-const _itemHeight = 40.0;
+const _itemHeight = 44.0;
 const _itemGap = 4.0;
 
 class CountryOption {
@@ -491,16 +492,14 @@ class _Trigger extends StatelessWidget {
                           ],
                         ),
                       ),
-                      if (hasValue) const SizedBox(width: 24),
-                      SizedBox(
-                        width: 24,
-                        child: Icon(
-                          isOpen
-                              ? LucideIcons200.chevronUp
-                              : LucideIcons200.chevronDown,
-                          size: 16,
-                          color: colors.text300,
-                        ),
+                      const SizedBox(width: 8),
+                      if (hasValue) const SizedBox(width: 28),
+                      Icon(
+                        isOpen
+                            ? LucideIcons200.chevronUp
+                            : LucideIcons200.chevronDown,
+                        size: 20,
+                        color: colors.text300,
                       ),
                     ],
                   ),
@@ -509,7 +508,7 @@ class _Trigger extends StatelessWidget {
             ),
             if (hasValue)
               Positioned(
-                right: 40,
+                right: 36,
                 top: 0,
                 bottom: 0,
                 child: Semantics(
@@ -523,7 +522,7 @@ class _Trigger extends StatelessWidget {
                       padding: const EdgeInsets.all(8),
                       child: Icon(
                         LucideIcons200.x,
-                        size: 16,
+                        size: 20,
                         color: colors.text300,
                       ),
                     ),
@@ -613,7 +612,7 @@ class _PanelState extends State<_Panel> {
 
     final position = _scroll.position;
     final itemBottom =
-        _itemGap + index * (_itemHeight + _itemGap) + _itemHeight;
+        index * (_itemHeight + _itemGap) + _itemGap / 2 + _itemHeight;
     final offset = itemBottom - position.viewportDimension;
     if (offset > position.pixels) {
       _scroll.jumpTo(offset.clamp(0.0, position.maxScrollExtent));
@@ -632,101 +631,86 @@ class _PanelState extends State<_Panel> {
   @override
   Widget build(BuildContext context) {
     final colors = BitcrColors.of(context);
-    final textStyle = context.bitcrText.textSmRegular(color: colors.text300);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final searchBackground = isDark ? colors.elevation200 : colors.elevation50;
+    final text = context.bitcrText;
     final filtered = _filtered;
 
     return Material(
       type: MaterialType.transparency,
       child: Container(
         clipBehavior: Clip.antiAlias,
+        padding: const EdgeInsets.only(top: 6),
         decoration: BoxDecoration(
           color: colors.elevation50,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: colors.text300.withValues(alpha: 0.3)),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x1A000000),
-              offset: Offset(0, 4),
-              blurRadius: 6,
-              spreadRadius: -1,
-            ),
-            BoxShadow(
-              color: Color(0x1A000000),
-              offset: Offset(0, 2),
-              blurRadius: 4,
-              spreadRadius: -2,
-            ),
-          ],
+          border: Border.all(color: colors.divider75),
+          boxShadow: menuShadows,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              decoration: BoxDecoration(
-                color: searchBackground,
-                border: Border(
-                  bottom: BorderSide(
-                    color: colors.text300.withValues(alpha: 0.3),
-                  ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: colors.elevation200,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: colors.divider50),
                 ),
-              ),
-              child: Stack(
-                alignment: Alignment.centerRight,
-                children: [
-                  TextField(
-                    controller: widget.search,
-                    focusNode: widget.searchFocus,
-                    style: textStyle,
-                    cursorColor: colors.text300,
-                    decoration: InputDecoration(
-                      hintText: widget.searchPlaceholder,
-                      hintStyle: textStyle,
-                      filled: false,
-                      isDense: true,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      contentPadding: const EdgeInsets.fromLTRB(16, 16, 40, 16),
+                child: Row(
+                  spacing: 8,
+                  children: [
+                    Icon(
+                      LucideIcons200.search,
+                      size: 20,
+                      color: colors.text300,
                     ),
-                  ),
-                  if (widget.search.text.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 16),
-                      child: Semantics(
+                    Expanded(
+                      child: TextField(
+                        controller: widget.search,
+                        focusNode: widget.searchFocus,
+                        style: text.textXsMedium(color: colors.text300),
+                        cursorColor: colors.text300,
+                        decoration: InputDecoration(
+                          hintText: widget.searchPlaceholder,
+                          hintStyle: text.textXsMedium(color: colors.text200),
+                          filled: false,
+                          isCollapsed: true,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
+                    ),
+                    if (widget.search.text.isNotEmpty)
+                      Semantics(
                         button: true,
                         label: widget.clearSearchLabel,
                         excludeSemantics: true,
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: widget.search.clear,
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: searchBackground,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Icon(
-                              LucideIcons200.x,
-                              size: 16,
-                              color: colors.text300,
-                            ),
+                          child: Icon(
+                            LucideIcons200.x,
+                            size: 20,
+                            color: colors.text300,
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
             if (filtered.isEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                 child: Text(
                   widget.noResultsLabel,
                   textAlign: TextAlign.center,
-                  style: textStyle,
+                  style: text.textSmRegular(color: colors.text300),
                 ),
               )
             else
@@ -734,14 +718,17 @@ class _PanelState extends State<_Panel> {
                 child: ListView.builder(
                   controller: _scroll,
                   shrinkWrap: true,
-                  padding: const EdgeInsets.all(4),
+                  padding: const EdgeInsets.only(bottom: 12),
                   itemExtent: _itemHeight + _itemGap,
                   itemCount: filtered.length,
                   itemBuilder: (context, index) {
                     final country = filtered[index];
 
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: _itemGap),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: _itemGap / 2,
+                      ),
                       child: _Item(
                         name: country.name,
                         isSelected: _isSelected(country),
@@ -790,32 +777,30 @@ class _Item extends StatelessWidget {
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsets.fromLTRB(8, 0, 10, 0),
             decoration: BoxDecoration(
-              color: isHighlighted ? colors.elevation250 : null,
+              color: isHighlighted ? colors.elevation200 : null,
               borderRadius: BorderRadius.circular(6),
             ),
             child: Row(
+              spacing: 8,
               children: [
-                Opacity(
-                  opacity: isSelected ? 1 : 0,
-                  child: Icon(
-                    LucideIcons200.check,
-                    size: 16,
-                    color: colors.signalSuccess,
-                  ),
-                ),
-                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: context.bitcrText.textSmMedium(
+                    style: context.bitcrText.textMdMedium(
                       color: colors.text300,
                     ),
                   ),
                 ),
+                if (isSelected)
+                  Icon(
+                    LucideIcons200.check,
+                    size: 20,
+                    color: colors.signalSuccess,
+                  ),
               ],
             ),
           ),

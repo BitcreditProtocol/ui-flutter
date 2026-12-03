@@ -1,7 +1,20 @@
 import 'package:bitcr_ui/src/theme/colors.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum AvatarSize { xs, sm, md, lg, xl, chip, nav }
+enum AvatarSize {
+  @Deprecated('Use AvatarSize.chip (24).')
+  xs,
+  sm,
+  @Deprecated('Use AvatarSize.nav (44).')
+  md,
+  lg,
+  @Deprecated('Use AvatarSize.lg (48).')
+  xl,
+  chip,
+  nav;
+
+  static const List<AvatarSize> design = [chip, sm, nav, lg];
+}
 
 enum AvatarKind { personal, company, anon }
 
@@ -43,29 +56,33 @@ class Avatar extends StatelessWidget {
   final Gradient? gradient;
   final IconData? placeholderIcon;
 
-  double get _dimension => switch (size) {
-    AvatarSize.xs => 20,
-    AvatarSize.sm => 32,
-    AvatarSize.md => 40,
-    AvatarSize.lg => 48,
-    AvatarSize.xl => 64,
-    AvatarSize.chip => 24,
-    AvatarSize.nav => 44,
+  AvatarSize get _size => switch (size) {
+    // ignore: deprecated_member_use_from_same_package
+    AvatarSize.xs => AvatarSize.chip,
+    // ignore: deprecated_member_use_from_same_package
+    AvatarSize.md => AvatarSize.nav,
+    // ignore: deprecated_member_use_from_same_package
+    AvatarSize.xl => AvatarSize.lg,
+    final s => s,
   };
 
-  double get _fontSize => switch (size) {
-    AvatarSize.xs => 10,
-    AvatarSize.sm => 14,
-    AvatarSize.md => 16,
-    AvatarSize.lg => 20,
-    AvatarSize.xl => 24,
+  double get _dimension => switch (_size) {
+    AvatarSize.chip => 24,
+    AvatarSize.sm => 32,
+    AvatarSize.nav => 44,
+    _ => 48,
+  };
+
+  double get _fontSize => switch (_size) {
     AvatarSize.chip => 10,
+    AvatarSize.sm => 12,
     AvatarSize.nav => 14,
+    _ => 16,
   };
 
   BorderRadius get _borderRadius => switch (kind) {
     AvatarKind.personal || AvatarKind.anon => BorderRadius.circular(_dimension),
-    AvatarKind.company => BorderRadius.circular(_dimension * 0.2),
+    AvatarKind.company => BorderRadius.circular(_dimension < 44 ? 6 : 8),
   };
 
   @override
@@ -95,7 +112,7 @@ class Avatar extends StatelessWidget {
             avatarInitials(name),
             style: TextStyle(
               fontSize: _fontSize,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
               color: foreground,
               height: 1,
             ),

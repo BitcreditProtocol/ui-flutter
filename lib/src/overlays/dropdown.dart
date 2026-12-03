@@ -6,7 +6,7 @@ import 'package:bitcr_ui/src/theme/radii.dart';
 import 'package:bitcr_ui/src/theme/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
-const List<BoxShadow> _menuShadows = [
+const List<BoxShadow> menuShadows = [
   BoxShadow(
     color: Color.fromRGBO(27, 15, 0, 0.03),
     offset: Offset(0, 4),
@@ -273,7 +273,7 @@ class _DropdownPanel extends StatelessWidget {
           color: colors.elevation50,
           borderRadius: BorderRadius.circular(radius),
           border: Border.all(color: colors.divider75),
-          boxShadow: _menuShadows,
+          boxShadow: menuShadows,
         ),
         child: DefaultTextStyle.merge(
           style: context.bitcrText.textSmRegular(color: colors.text300),

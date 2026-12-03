@@ -118,7 +118,7 @@ Widget topbarSearch(BuildContext context) {
     Topbar.search(
       lead: Avatar(
         name: 'Alice',
-        size: AvatarSize.md,
+        size: AvatarSize.nav,
         backgroundColor: colors.elevation200,
         borderColor: colors.divider50,
       ),

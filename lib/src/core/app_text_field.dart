@@ -264,6 +264,7 @@ class _AppTextFieldState extends State<AppTextField> {
                           textStyles: textStyles,
                           isFloating: _isFocused || hasValue,
                           hasValue: hasValue,
+                          isInvalid: isInvalid,
                         ),
                       ),
                       if (trailingActions.isNotEmpty) ...[
@@ -283,10 +284,10 @@ class _AppTextFieldState extends State<AppTextField> {
         ),
         if (subtext != null)
           Padding(
-            padding: const EdgeInsets.only(left: 16, top: 8, right: 16),
+            padding: const EdgeInsets.only(left: 16, top: 2, right: 16),
             child: Text(
               subtext,
-              style: textStyles.textXsMedium(
+              style: textStyles.textXsRegular(
                 color: errorText != null ? colors.signalError : colors.text200,
               ),
             ),
@@ -301,6 +302,7 @@ class _AppTextFieldState extends State<AppTextField> {
     required BitcrTextStyles textStyles,
     required bool isFloating,
     required bool hasValue,
+    required bool isInvalid,
   }) {
     final label = widget.label;
     if (label == null) return _field(context, showHint: true);
@@ -326,8 +328,10 @@ class _AppTextFieldState extends State<AppTextField> {
               duration: AppTextField._labelDuration,
               curve: Curves.easeOut,
               style: isFloating
-                  ? textStyles.textXsRegular(color: colors.text200)
-                  : textStyles.textSmMedium(color: colors.text200),
+                  ? textStyles.textXsRegular(
+                      color: isInvalid ? colors.signalError : colors.text200,
+                    )
+                  : textStyles.textSmMedium(color: colors.text300),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               child: Text.rich(
@@ -338,7 +342,9 @@ class _AppTextFieldState extends State<AppTextField> {
                       TextSpan(
                         text: '*',
                         style: TextStyle(
-                          color: hasValue ? colors.text200 : colors.signalError,
+                          color: hasValue && !isInvalid
+                              ? colors.text200
+                              : colors.signalError,
                         ),
                       ),
                   ],

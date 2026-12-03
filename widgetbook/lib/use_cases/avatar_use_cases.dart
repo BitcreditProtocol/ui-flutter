@@ -9,7 +9,7 @@ Widget avatarSizes(BuildContext context) => Row(
   crossAxisAlignment: CrossAxisAlignment.center,
   spacing: 16,
   children: [
-    for (final size in AvatarSize.values) Avatar(name: 'Wallet 1', size: size),
+    for (final size in AvatarSize.design) Avatar(name: 'Wallet 1', size: size),
   ],
 );
 
@@ -43,7 +43,7 @@ Widget avatarGradient(BuildContext context) => Row(
   mainAxisAlignment: MainAxisAlignment.center,
   spacing: 16,
   children: [
-    for (final size in AvatarSize.values)
+    for (final size in AvatarSize.design)
       Avatar(
         name: 'Wallet 1',
         size: size,
@@ -118,7 +118,7 @@ Widget avatarPlayground(BuildContext context) => Avatar(
   imageUrl: context.knobs.stringOrNull(label: 'Image URL'),
   size: context.knobs.object.dropdown(
     label: 'Size',
-    options: AvatarSize.values,
+    options: AvatarSize.design,
     initialOption: AvatarSize.sm,
     labelBuilder: (s) => s.name,
   ),
