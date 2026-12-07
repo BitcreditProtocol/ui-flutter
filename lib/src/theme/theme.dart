@@ -49,8 +49,34 @@ abstract final class BitcrTheme {
     primaryTextTheme: theme.primaryTextTheme.merge(_noLetterSpacingTextTheme),
   );
 
+  static const _evenLeading = TextStyle(
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  static const _evenLeadingTextTheme = TextTheme(
+    displayLarge: _evenLeading,
+    displayMedium: _evenLeading,
+    displaySmall: _evenLeading,
+    headlineLarge: _evenLeading,
+    headlineMedium: _evenLeading,
+    headlineSmall: _evenLeading,
+    titleLarge: _evenLeading,
+    titleMedium: _evenLeading,
+    titleSmall: _evenLeading,
+    bodyLarge: _evenLeading,
+    bodyMedium: _evenLeading,
+    bodySmall: _evenLeading,
+    labelLarge: _evenLeading,
+    labelMedium: _evenLeading,
+    labelSmall: _evenLeading,
+  );
+
   static ThemeData of(BitcrColors colors, Brightness brightness) {
-    return withoutLetterSpacing(_base(colors, brightness));
+    final theme = withoutLetterSpacing(_base(colors, brightness));
+    return theme.copyWith(
+      textTheme: theme.textTheme.merge(_evenLeadingTextTheme),
+      primaryTextTheme: theme.primaryTextTheme.merge(_evenLeadingTextTheme),
+    );
   }
 
   static ThemeData _base(BitcrColors colors, Brightness brightness) {

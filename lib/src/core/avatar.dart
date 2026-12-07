@@ -115,6 +115,7 @@ class Avatar extends StatelessWidget {
               fontWeight: FontWeight.w600,
               color: foreground,
               height: 1,
+              leadingDistribution: TextLeadingDistribution.even,
             ),
           );
 
