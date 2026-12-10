@@ -155,4 +155,46 @@ void main() {
     expect(await result, isTrue);
     expect(find.text('Signed'), findsNothing);
   });
+
+  // eBill frontend#2610: closing the drawer mid-signature hid a bill that was
+  // still being issued
+  testWidgets('a pending confirmation cannot be dismissed', (tester) async {
+    final pending = Completer<bool>();
+    final result = await _open(tester, onConfirm: () => pending.future);
+
+    await tester.tap(find.text('Confirm signature'));
+    await tester.pump();
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pump();
+    expect(find.text('Signed'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.text('Signed'), findsOneWidget);
+
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pump();
+    expect(find.text('Signed'), findsOneWidget);
+
+    await tester.fling(find.text('Ada Lovelace'), const Offset(0, 600), 2000);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Signed'), findsOneWidget);
+
+    pending.complete(true);
+    await tester.pumpAndSettle();
+
+    expect(await result, isTrue);
+    expect(find.text('Signed'), findsNothing);
+  });
+
+  testWidgets('an idle drawer still closes with a swipe', (tester) async {
+    final result = await _open(tester);
+
+    await tester.fling(find.text('Ada Lovelace'), const Offset(0, 600), 2000);
+    await tester.pumpAndSettle();
+
+    expect(await result, isFalse);
+    expect(find.text('Signed'), findsNothing);
+  });
 }

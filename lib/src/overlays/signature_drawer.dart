@@ -92,6 +92,18 @@ class _SignatureDrawerState extends State<SignatureDrawer> {
 
   @override
   Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !_isPending,
+      child: GestureDetector(
+        onVerticalDragStart: _isPending ? (_) {} : null,
+        onVerticalDragUpdate: _isPending ? (_) {} : null,
+        onVerticalDragEnd: _isPending ? (_) {} : null,
+        child: _content(context),
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context) {
     final colors = BitcrColors.of(context);
     final text = context.bitcrText;
     final labels = widget.labels;
@@ -176,6 +188,7 @@ class _SignatureDrawerState extends State<SignatureDrawer> {
           Button(
             variant: ButtonVariant.outline,
             style: outlineButtonStyle(context),
+            disabled: _isPending,
             onPressed: () => Navigator.of(context).pop(),
             child: Text(labels.cancel),
           ),
