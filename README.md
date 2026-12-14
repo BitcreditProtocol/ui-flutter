@@ -155,8 +155,9 @@ builds the web catalog and deploys it to the Cloudflare Worker `ui-flutter`
 ([wrangler.json](wrangler.json)): `main` goes live, pull requests get a preview
 URL. Needs the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
-Locally, [FVM](https://fvm.app) reads the same `.fvmrc`. Bump it together with
-the wallet's `flutter_version`.
+Locally, [FVM](https://fvm.app) reads the same `.fvmrc`, and nvm reads `.nvmrc`
+(the Node the deploy job uses). Bump `.fvmrc` together with the apps' `.fvmrc`
+and the `flutter` floor in both pubspecs.
 
 Serve a release build locally as hosted:
 
