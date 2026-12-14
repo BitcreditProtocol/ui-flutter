@@ -22,12 +22,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - id: fvm
-        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
-
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ steps.fvm.outputs.version }}
+          flutter-version-file: .fvmrc
           cache: true
 
       - name: Record Flutter and Dart versions
