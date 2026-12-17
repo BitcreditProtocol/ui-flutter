@@ -8,16 +8,21 @@ import 'package:material_ui/material_ui.dart';
 /// [color] paints the icon and label in that color whether or not the tab is
 /// active, for a destination that should stand out from the rest, such as a
 /// create action. Without it the tab follows the active/inactive text colors.
+///
+/// [iconWidget] replaces the plain [icon] for a destination drawn its own way,
+/// such as a filled create button; it should be 24 px like the icons.
 class NavItem {
   const NavItem({
     required this.label,
-    required this.icon,
+    this.icon,
+    this.iconWidget,
     this.showBadge = false,
     this.color,
-  });
+  }) : assert(icon != null || iconWidget != null);
 
   final String label;
-  final IconData icon;
+  final IconData? icon;
+  final Widget? iconWidget;
   final bool showBadge;
   final Color? color;
 }
@@ -68,6 +73,7 @@ class BottomNavigation extends StatelessWidget {
                 child: _NavigationButton(
                   label: item.label,
                   icon: item.icon,
+                  iconWidget: item.iconWidget,
                   isActive: index == currentIndex,
                   showBadge: item.showBadge,
                   color: item.color,
@@ -84,7 +90,8 @@ class BottomNavigation extends StatelessWidget {
 class _NavigationButton extends StatelessWidget {
   const _NavigationButton({
     required this.label,
-    required this.icon,
+    this.icon,
+    this.iconWidget,
     this.onPressed,
     this.isActive = false,
     this.showBadge = false,
@@ -92,7 +99,8 @@ class _NavigationButton extends StatelessWidget {
   });
 
   final String label;
-  final IconData icon;
+  final IconData? icon;
+  final Widget? iconWidget;
   final VoidCallback? onPressed;
   final bool isActive;
   final bool showBadge;
@@ -104,34 +112,38 @@ class _NavigationButton extends StatelessWidget {
     final decorationColor =
         color ?? (isActive ? colors.text300 : colors.text200);
 
-    return GestureDetector(
-      onTap: onPressed,
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        spacing: 4,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Icon(icon, size: 24, color: decorationColor),
-              if (showBadge)
-                const Positioned(top: -2, right: -4, child: BackupDot()),
-            ],
-          ),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: decorationColor,
-              fontSize: 10,
-              fontWeight: FontWeight.w500,
-              height: 1.4,
+    return Semantics(
+      button: true,
+      selected: isActive,
+      child: GestureDetector(
+        onTap: onPressed,
+        behavior: HitTestBehavior.opaque,
+        child: Column(
+          spacing: 4,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                iconWidget ?? Icon(icon, size: 24, color: decorationColor),
+                if (showBadge)
+                  const Positioned(top: -2, right: -4, child: BackupDot()),
+              ],
             ),
-          ),
-        ],
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: decorationColor,
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

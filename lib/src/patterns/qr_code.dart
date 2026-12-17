@@ -4,6 +4,7 @@ import 'package:bitcr_ui/src/patterns/animated_qr_code.dart';
 import 'package:bitcr_ui/src/patterns/qr_matrix.dart';
 import 'package:bitcr_ui/src/theme/colors.dart';
 import 'package:flutter/foundation.dart' show compute;
+import 'package:bitcr_ui/src/patterns/motion_upside_down.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -43,15 +44,28 @@ typedef QrFullscreenWrapper = Widget Function(
 ///
 /// This is what [QrCode] and [AnimatedQrCode] do on tap by default — call it
 /// directly only to enlarge a QR from something that isn't one of them.
+/// With [flipWithMotion] the code turns upside down while the phone is, for
+/// showing it across a table; it starts turned when the screen behind it is.
 Future<void> showQrCodeFullscreen(
   BuildContext context, {
   required String data,
   QrFullscreenWrapper? wrapper,
+  bool flipWithMotion = false,
 }) {
+  final isFlipped = MotionUpsideDown.isFlipped(context);
+
   return showDialog<void>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.9),
-    builder: (_) => QrCodeFullscreenOverlay(data: data, wrapper: wrapper),
+    builder: (_) => QrCodeFullscreenOverlay(
+      data: data,
+      wrapper: !flipWithMotion
+          ? wrapper
+          : (context, child) => MotionUpsideDown(
+              initiallyFlipped: isFlipped,
+              child: wrapper == null ? child : wrapper(context, child),
+            ),
+    ),
   );
 }
 

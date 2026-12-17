@@ -36,12 +36,14 @@ Future<bool> showSignatureDrawer(
   bool isAnonymous = false,
   Widget? preview,
   Future<bool> Function()? onConfirm,
+  Color? barrierColor,
 }) async {
   final isConfirmed = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     useRootNavigator: true,
+    barrierColor: barrierColor,
     builder: (context) => SignatureDrawer(
       title: title,
       labels: labels,

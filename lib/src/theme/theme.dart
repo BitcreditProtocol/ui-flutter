@@ -1,5 +1,6 @@
 import 'package:bitcr_ui/src/theme/colors.dart';
 import 'package:bitcr_ui/src/theme/fonts.dart';
+import 'package:bitcr_ui/src/theme/material_theme.dart';
 import 'package:bitcr_ui/src/theme/page_transitions.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,6 +24,10 @@ abstract final class BitcrTheme {
   static ThemeData get light => of(BitcrColors.light, Brightness.light);
 
   static ThemeData get dark => of(BitcrColors.dark, Brightness.dark);
+
+  /// The full Material bridge; see [BitcrMaterialTheme].
+  static ThemeData material(BitcrColors colors, Brightness brightness) =>
+      BitcrMaterialTheme.material(colors, brightness);
 
   static const _noLetterSpacing = TextStyle(letterSpacing: 0);
 

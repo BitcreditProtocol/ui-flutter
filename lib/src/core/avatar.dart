@@ -1,3 +1,4 @@
+import 'package:bitcr_ui/src/core/anonymous_user_icon.dart';
 import 'package:bitcr_ui/src/theme/colors.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,6 +44,15 @@ class Avatar extends StatelessWidget {
     this.borderColor,
     this.gradient,
     this.placeholderIcon,
+    this.hasNotification = false,
+    this.enlargeOnTap = false,
+    this.enlargeSemanticLabel,
+    this.closeEnlargedSemanticLabel,
+    this.initials,
+    this.dimension,
+    this.fontSize,
+    this.iconSize,
+    this.foregroundColor,
   });
 
   final String name;
@@ -56,6 +66,23 @@ class Avatar extends StatelessWidget {
   final Gradient? gradient;
   final IconData? placeholderIcon;
 
+  /// Shows an error-coloured dot at the top right, for an identity with
+  /// something to review.
+  final bool hasNotification;
+
+  /// Opens the picture full size in a dialog on tap; only when there is one.
+  final bool enlargeOnTap;
+  final String? enlargeSemanticLabel;
+  final String? closeEnlargedSemanticLabel;
+
+  /// Overrides for an app with its own initials rule or size scale; each one
+  /// falls back to the [size] and [avatarInitials] default.
+  final String? initials;
+  final double? dimension;
+  final double? fontSize;
+  final double? iconSize;
+  final Color? foregroundColor;
+
   AvatarSize get _size => switch (size) {
     // ignore: deprecated_member_use_from_same_package
     AvatarSize.xs => AvatarSize.chip,
@@ -66,14 +93,18 @@ class Avatar extends StatelessWidget {
     final s => s,
   };
 
-  double get _dimension => switch (_size) {
+  double get _dimension => dimension ?? _sizeDimension;
+
+  double get _sizeDimension => switch (_size) {
     AvatarSize.chip => 24,
     AvatarSize.sm => 32,
     AvatarSize.nav => 44,
     _ => 48,
   };
 
-  double get _fontSize => switch (_size) {
+  double get _fontSize => fontSize ?? _sizeFontSize;
+
+  double get _sizeFontSize => switch (_size) {
     AvatarSize.chip => 10,
     AvatarSize.sm => 12,
     AvatarSize.nav => 14,
@@ -98,18 +129,20 @@ class Avatar extends StatelessWidget {
     final resolvedBorder = gradient != null
         ? null
         : Border.all(color: borderColor ?? colors.divider75);
-    final foreground = gradient != null || dark ? colors.white : colors.text300;
+    final foreground =
+        foregroundColor ??
+        (gradient != null || dark ? colors.white : colors.text300);
 
-    final placeholder = avatarInitials(name).isEmpty ? placeholderIcon : null;
+    final letters = initials ?? avatarInitials(name);
+    final placeholder = letters.isEmpty ? placeholderIcon : null;
+    final glyphSize = iconSize ?? _fontSize * 1.2;
 
-    final Widget fallback = kind == AvatarKind.anon || placeholder != null
-        ? Icon(
-            placeholder ?? Icons.person,
-            color: foreground,
-            size: _fontSize * 1.2,
-          )
+    final Widget fallback = placeholder != null
+        ? Icon(placeholder, color: foreground, size: glyphSize)
+        : kind == AvatarKind.anon
+        ? AnonymousUserIcon(size: glyphSize, color: foreground)
         : Text(
-            avatarInitials(name),
+            letters,
             style: TextStyle(
               fontSize: _fontSize,
               fontWeight: FontWeight.w600,
@@ -119,7 +152,7 @@ class Avatar extends StatelessWidget {
             ),
           );
 
-    return Container(
+    final Widget avatar = Container(
       width: dim,
       height: dim,
       alignment: Alignment.center,
@@ -139,6 +172,65 @@ class Avatar extends StatelessWidget {
                 _AvatarImage(image: provider, dimension: dim),
               ],
             ),
+    );
+
+    final Widget badged = hasNotification
+        ? Stack(
+            clipBehavior: Clip.none,
+            children: [
+              avatar,
+              Positioned(
+                top: kind == AvatarKind.company ? -2 : 2,
+                right: -2,
+                child: Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: colors.signalError,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: colors.elevation50, width: 2),
+                  ),
+                ),
+              ),
+            ],
+          )
+        : avatar;
+
+    if (!enlargeOnTap || provider == null) return badged;
+
+    return Semantics(
+      button: true,
+      label: enlargeSemanticLabel,
+      child: GestureDetector(
+        onTap: () => _showEnlarged(context, provider),
+        child: badged,
+      ),
+    );
+  }
+
+  void _showEnlarged(BuildContext context, ImageProvider picture) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => Semantics(
+        button: true,
+        label: closeEnlargedSemanticLabel,
+        child: GestureDetector(
+          onTap: () => Navigator.of(context).pop(),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Center(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image(
+                  image: picture,
+                  fit: BoxFit.contain,
+                  semanticLabel: name,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

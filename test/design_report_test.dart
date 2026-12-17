@@ -39,6 +39,7 @@ void main() {
         'primary',
         'outline',
         'disabled',
+        'link',
       ]);
     });
   });

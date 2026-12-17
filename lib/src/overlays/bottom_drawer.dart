@@ -111,19 +111,29 @@ Future<T?> showBottomDrawer<T>(
   bool opensKeyboard = false,
   BoxConstraints? constraints,
 }) {
+  // an app theme that styles its sheets (the Material bridge does) wins over
+  // the defaults, so every sheet in that app looks the same
+  final sheetTheme = Theme.of(context).bottomSheetTheme;
+
   return showModalBottomSheet<T>(
     context: context,
-    backgroundColor: BitcrColors.of(context).elevation50,
+    backgroundColor:
+        sheetTheme.modalBackgroundColor ?? BitcrColors.of(context).elevation50,
     isScrollControlled: isScrollControlled,
     useSafeArea: true,
     useRootNavigator: true,
     sheetAnimationStyle: opensKeyboard ? imeSheetAnimationStyle : null,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(BitcrRadius.xxl),
-      ),
-    ),
-    constraints: constraints ?? const BoxConstraints(maxWidth: double.infinity),
+    shape:
+        sheetTheme.shape ??
+        const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(BitcrRadius.xxl),
+          ),
+        ),
+    constraints:
+        constraints ??
+        sheetTheme.constraints ??
+        const BoxConstraints(maxWidth: double.infinity),
     builder: (context) => _SheetInset(builder: builder),
   );
 }

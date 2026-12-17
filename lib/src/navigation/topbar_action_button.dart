@@ -125,8 +125,11 @@ class TopbarActionGroup extends StatelessWidget {
 
   final List<Widget> children;
 
-  static double widthFor(int actionCount) =>
-      actionCount * TopbarActionButton.groupedWidth;
+  // a single action is a circle like a lone [TopbarActionButton], not a
+  // wider oval (eBill frontend#2624)
+  static double widthFor(int actionCount) => actionCount == 1
+      ? TopbarActionButton.buttonSize
+      : actionCount * TopbarActionButton.groupedWidth;
 
   @override
   Widget build(BuildContext context) {

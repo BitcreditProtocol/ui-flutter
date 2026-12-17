@@ -177,4 +177,32 @@ void main() {
       });
     }
   });
+
+  // eBill frontend#2624: a group of one action was 48 wide and 44 high, an
+  // oval next to the round buttons around it
+  testWidgets('a group of one action is a circle', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: BitcrTheme.light,
+        home: Scaffold(
+          body: Center(
+            child: TopbarActionGroup(
+              children: [
+                TopbarActionButton(
+                  icon: Icons.add,
+                  onPressed: () {},
+                  showChip: false,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final size = tester.getSize(find.byType(TopbarActionGroup));
+
+    expect(size.width, TopbarActionButton.buttonSize);
+    expect(size.height, TopbarActionButton.buttonSize);
+  });
 }

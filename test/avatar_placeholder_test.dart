@@ -39,6 +39,6 @@ void main() {
   ) async {
     await _pump(tester, const Avatar(name: '', kind: AvatarKind.anon));
 
-    expect(find.byIcon(Icons.person), findsOneWidget);
+    expect(find.byType(AnonymousUserIcon), findsOneWidget);
   });
 }
