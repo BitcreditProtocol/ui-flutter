@@ -20,6 +20,16 @@ Widget buttonOutline(BuildContext context) => Button(
 Widget buttonDisabled(BuildContext context) =>
     const Button(disabled: true, child: Text('Continue'));
 
+/// While an action runs: the label becomes a spinner, the size stays.
+@widgetbook.UseCase(name: 'Loading', type: Button)
+Widget buttonLoading(BuildContext context) => Button(
+  buttonSize: ButtonSize.large,
+  expand: true,
+  isLoading: true,
+  onPressed: () {},
+  child: const Text('Continue'),
+);
+
 /// The three sizes stacked, which is the only way to judge that the padding
 /// steps read as a scale.
 @widgetbook.UseCase(name: 'Sizes', type: Button)

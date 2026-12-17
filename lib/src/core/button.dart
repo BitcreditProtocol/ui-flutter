@@ -1,4 +1,5 @@
 import 'package:bitcr_ui/src/core/button_theme.dart';
+import 'package:bitcr_ui/src/core/spinner.dart';
 import 'package:bitcr_ui/src/theme/colors.dart';
 import 'package:bitcr_ui/src/theme/radii.dart';
 import 'package:bitcr_ui/src/theme/text_styles.dart';
@@ -26,6 +27,9 @@ enum ButtonSize { large, medium, small }
 /// Without [onPressed] and [onLongPress] the button is disabled, as if
 /// [disabled] were set. [expand] stretches it to the full width. [icon] goes
 /// before the label, or after it with [IconAlignment.end].
+///
+/// [isLoading] disables the button and swaps its label for a [Spinner] in the
+/// label's color, keeping the button's size so the layout doesn't jump.
 class Button extends StatelessWidget {
   const Button({
     super.key,
@@ -40,6 +44,7 @@ class Button extends StatelessWidget {
     this.expand = false,
     this.icon,
     this.iconAlignment = IconAlignment.start,
+    this.isLoading = false,
   });
 
   final Widget child;
@@ -53,11 +58,13 @@ class Button extends StatelessWidget {
   final bool expand;
   final Widget? icon;
   final IconAlignment iconAlignment;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
     final colors = BitcrColors.of(context);
-    final isDisabled = disabled || (onPressed == null && onLongPress == null);
+    final isDisabled =
+        disabled || isLoading || (onPressed == null && onLongPress == null);
     final buttonTheme = BitcrButtonTheme.of(context);
     final isOutlinedWhenDisabled =
         isDisabled &&
@@ -147,7 +154,11 @@ class Button extends StatelessWidget {
       onPressed: isDisabled ? null : onPressed,
       onLongPress: isDisabled ? null : onLongPress,
       style: style?.merge(defaultStyle) ?? defaultStyle,
-      child: icon == null ? child : _withIcon(fg),
+      child: isLoading
+          ? Spinner(color: fg)
+          : icon == null
+          ? child
+          : _withIcon(fg),
     );
   }
 
