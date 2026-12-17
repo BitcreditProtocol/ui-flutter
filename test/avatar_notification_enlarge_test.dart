@@ -147,4 +147,28 @@ void main() {
     expect(icon.size, 14);
     expect(icon.color, Colors.white);
   });
+
+  testWidgets('a chip can leave out the check', (tester) async {
+    await _pump(
+      tester,
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FilterChipButton(label: 'All', selected: true, onTap: () {}),
+          FilterChipButton(
+            label: 'Payee',
+            selected: true,
+            showsCheck: false,
+            onTap: () {},
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final checks = tester.widgetList<AnimatedTrailingIcon>(
+      find.byType(AnimatedTrailingIcon),
+    );
+    expect(checks.map((check) => check.visible), [true, false]);
+  });
 }

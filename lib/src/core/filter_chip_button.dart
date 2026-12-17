@@ -24,12 +24,14 @@ class FilterChipButton extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.trailing,
+    this.showsCheck = true,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
   final Widget? trailing;
+  final bool showsCheck;
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +78,7 @@ class FilterChipButton extends StatelessWidget {
                   ] else
                     AnimatedTrailingIcon(
                       icon: LucideIcons.check,
-                      visible: selected,
+                      visible: selected && showsCheck,
                       size: 16,
                       gap: 8,
                       color: colors.text300,
