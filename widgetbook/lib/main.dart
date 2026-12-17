@@ -56,11 +56,6 @@ class _MouseDragScrollBehavior extends MaterialScrollBehavior {
   };
 }
 
-/// widgetbook's `materialAppBuilder` and `MaterialThemeAddon`, rebuilt on
-/// `material_ui`. widgetbook 3.25 still builds on the SDK's material library,
-/// whose `MaterialApp`, `Theme` and `ThemeData` are different classes from
-/// `material_ui`'s: under them the components would find no theme and no
-/// localizations. Swap back once widgetbook ships on `material_ui`.
 Widget _materialAppBuilder(BuildContext context, Widget child) {
   return MaterialApp(
     debugShowCheckedModeBanner: false,

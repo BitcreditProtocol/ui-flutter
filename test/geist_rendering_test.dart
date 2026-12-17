@@ -1,20 +1,3 @@
-// wallet#1443 (Dec 2026): design flagged button labels sitting low, avatar
-// initials sitting high and the text field's resting label looking lighter
-// than the design. Two causes:
-//
-// 1. Button labels, the text field's label and the tab switch rendered in the
-//    platform font, not Geist. DefaultTextStyle, AnimatedDefaultTextStyle and a
-//    ButtonStyle's textStyle replace the ambient style instead of merging into
-//    it, so a BitcrTextStyles style without a family lost Geist there. Every
-//    style now names the family itself.
-// 2. Geist's ascent/descent (1005/295 per 1000) are asymmetric, and Flutter
-//    splits a line's leading in proportion to them by default. Splitting it
-//    evenly, as Figma does, centres capitals exactly, because Geist's
-//    (ascent - descent) / 2 equals half its cap height (355). In the web
-//    catalog this moved avatar initials from 1-2px high to centred; the test
-//    renderer does not reproduce that offset, so for avatars the test pins the
-//    setting rather than the pixels.
-
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -33,9 +16,6 @@ Future<void> _loadGeist() async {
   await loader.load();
 }
 
-/// Vertical centre of the text's ink, relative to the centre of [box], in
-/// logical pixels; positive means the ink sits low. Ink is any pixel close to
-/// [ink] inside [box], inset so a border is not counted.
 Future<double> _inkOffset(
   WidgetTester tester,
   Finder box,

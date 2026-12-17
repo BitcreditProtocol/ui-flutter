@@ -2,9 +2,6 @@ import 'package:bitcr_ui/bitcr_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Values are the Light/Dark modes of the "Primitives" collection in the
-// Nodes Figma library, as used by the Wallet file's Colors sheet. These are
-// the tokens that drifted before; a change here should start from Figma.
 void main() {
   test('light tokens match the Nodes library', () {
     const c = BitcrColors.light;
@@ -22,9 +19,6 @@ void main() {
     expect(c.elevation400, const Color(0xFF2E2E2E));
   });
 
-  // Design inserted a lighter elevation300 and moved the old one up a step.
-  // The seed chips are drawn with Elevation/400 in Figma, so they must not
-  // follow elevation300 to the lighter value.
   testWidgets('seed word chips use elevation400', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
