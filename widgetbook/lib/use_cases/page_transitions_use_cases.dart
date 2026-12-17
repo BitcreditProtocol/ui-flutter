@@ -71,6 +71,19 @@ Widget pageTransitionsPushPop(BuildContext context) => ClipRect(
   ),
 );
 
+/// The same navigator with the platform's reduce-motion setting on: pages
+/// swap in place, with no slide, zoom or swipe-back.
+@widgetbook.UseCase(name: 'Reduced motion', type: BitcrPageTransitionsBuilder)
+Widget pageTransitionsReducedMotion(BuildContext context) => MediaQuery(
+  data: MediaQuery.of(context).copyWith(disableAnimations: true),
+  child: ClipRect(
+    child: Navigator(
+      onGenerateRoute: (_) =>
+          MaterialPageRoute<void>(builder: (_) => const _DemoPage(depth: 0)),
+    ),
+  ),
+);
+
 /// The warm-up renders one invisible cycle of the transition after the first
 /// frame, so the engine compiles those GPU pipelines before the user's first
 /// real navigation. At 1% opacity there's nothing to see — this use case only

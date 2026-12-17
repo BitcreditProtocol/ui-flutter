@@ -109,6 +109,9 @@ class SelectAllRow extends StatelessWidget {
 
 /// A list row that can be selected: in selection mode a checkbox slides in
 /// before [child] and [trailing] (usually a chevron) slides out.
+///
+/// In selection mode the row reports itself to screen readers as checked or
+/// unchecked, so the app only has to handle the tap.
 class SelectableRow extends StatelessWidget {
   const SelectableRow({
     super.key,
@@ -124,7 +127,12 @@ class SelectableRow extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+  Widget build(BuildContext context) => Semantics(
+    checked: isSelectionMode ? isSelected : null,
+    child: _buildRow(context),
+  );
+
+  Widget _buildRow(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(end: isSelectionMode ? 1 : 0),
     duration: SelectionMode.durationOf(context),
     curve: SelectionMode.curve,
@@ -166,6 +174,43 @@ class SelectableRow extends StatelessWidget {
           ),
       ],
     ),
+  );
+}
+
+/// The header action that swaps as selection mode starts and ends, e.g.
+/// "Select" and "Add" giving way to "Cancel": the outgoing action fades and
+/// shrinks out while the new one fades and grows in, both pinned to the
+/// trailing edge, in step with the rest of the selection kit.
+///
+/// The swap runs whenever [child]'s key changes. Give each state's action its
+/// own key, or pass [switchKey] (any value with `==`, such as a record of the
+/// states that decide the action) to key it here. Under reduced motion the
+/// actions swap instantly.
+class SelectionHeaderAction extends StatelessWidget {
+  const SelectionHeaderAction({super.key, required this.child, this.switchKey});
+
+  final Widget child;
+  final Object? switchKey;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: SelectionMode.durationOf(context),
+    switchInCurve: SelectionMode.curve,
+    switchOutCurve: SelectionMode.curve,
+    layoutBuilder: (current, previous) => Stack(
+      alignment: AlignmentDirectional.centerEnd,
+      children: [...previous, ?current],
+    ),
+    transitionBuilder: (child, animation) => FadeTransition(
+      opacity: animation,
+      child: ScaleTransition(
+        scale: Tween(begin: 0.85, end: 1.0).animate(animation),
+        child: child,
+      ),
+    ),
+    child: switchKey == null
+        ? child
+        : KeyedSubtree(key: ValueKey(switchKey), child: child),
   );
 }
 

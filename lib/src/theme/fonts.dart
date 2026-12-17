@@ -3,6 +3,10 @@ abstract final class BitcrFonts {
 
   static const String family = '$_package/Geist';
   static const String mono = '$_package/GeistMono';
+
+  /// Families to try when [mono] lacks a glyph; `monospace` is the platform's
+  /// (and on the web, the browser's) generic fixed-width face.
+  static const List<String> monoFallback = ['monospace'];
   static const String handwriting = '$_package/DeliciousHandrawn';
   static const String thin = '$_package/fonts/Geist-Thin.ttf';
   static const String extraLight = '$_package/fonts/Geist-ExtraLight.ttf';

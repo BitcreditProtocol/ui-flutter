@@ -17,6 +17,9 @@ dependencies:
   flutter_svg: ^2.0.17
   sensors_plus: ^7.1.1
   intl: ^0.20.2
+  # The keyboard hooks (useAutoFocusKeyboard and friends) are hooks; all
+  # three apps already depend on it.
+  flutter_hooks: ^0.21.2
   # The QR encoder and the decoder that checks its output are pinned exactly:
   # a code that scans to something other than what the screen meant to show
   # sends money elsewhere, so a bump to either gets its source diff reviewed.

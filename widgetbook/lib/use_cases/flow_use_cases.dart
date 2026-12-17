@@ -62,6 +62,20 @@ Widget appErrorViewWithDetails(BuildContext context) => AppErrorView(
 Widget appErrorViewWithoutRetry(BuildContext context) =>
     const AppErrorView(message: 'Could not load your bills.');
 
+/// The desktop form: an icon over a message the user can select and copy,
+/// e.g. a server error to paste into a bug report.
+@widgetbook.UseCase(name: 'With icon, selectable', type: AppErrorView)
+Widget appErrorViewWithIcon(BuildContext context) => AppErrorView(
+  icon: LucideIcons300.cloudOff,
+  selectable: context.knobs.boolean(label: 'Selectable', initialValue: true),
+  message: context.knobs.string(
+    label: 'Message',
+    initialValue: 'HTTP 502: the mint did not answer.',
+  ),
+  retryLabel: 'Try again',
+  onRetry: () => Future<void>.delayed(const Duration(seconds: 2)),
+);
+
 @widgetbook.UseCase(name: 'Forward and back', type: StepTransition)
 Widget stepTransitionDefault(BuildContext context) => const _StepDemo();
 

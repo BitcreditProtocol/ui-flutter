@@ -1,4 +1,5 @@
 import 'package:bitcr_ui/src/core/bitcr_card.dart';
+import 'package:bitcr_ui/src/core/list_row.dart';
 import 'package:bitcr_ui/src/core/separator.dart';
 import 'package:bitcr_ui/src/core/skeleton.dart';
 import 'package:bitcr_ui/src/theme/colors.dart';
@@ -109,6 +110,126 @@ class SkeletonPropertiesCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// [lines] lines of loading text, [gap] apart; the last of several lines
+/// stops at [lastLineWidthFactor], the way a paragraph ends short.
+class SkeletonLines extends StatelessWidget {
+  const SkeletonLines({
+    super.key,
+    this.lines = 3,
+    this.lineHeight = 14,
+    this.gap = 12,
+    this.lastLineWidthFactor = 0.6,
+  });
+
+  final int lines;
+  final double lineHeight;
+  final double gap;
+  final double lastLineWidthFactor;
+
+  @override
+  Widget build(BuildContext context) => SkeletonStack(
+    gap: gap,
+    children: [
+      for (var index = 0; index < lines; index++)
+        Skeleton(
+          height: lineHeight,
+          widthFactor: index == lines - 1 && lines > 1
+              ? lastLineWidthFactor
+              : null,
+        ),
+    ],
+  );
+}
+
+/// One line of loading text: a block 60% of [lineHeight] tall, centred in a
+/// line box of [lineHeight], so it takes the height the real text will.
+/// Without a [width] it spans the line.
+class SkeletonText extends StatelessWidget {
+  const SkeletonText({super.key, this.lineHeight = 20, this.width});
+
+  final double lineHeight;
+  final double? width;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: lineHeight,
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Skeleton(width: width, height: (lineHeight * 0.6).roundToDouble()),
+    ),
+  );
+}
+
+/// [count] label/value rows, the label column [labelWidth] wide: the loading
+/// shape of a details table.
+class SkeletonLabeledRows extends StatelessWidget {
+  const SkeletonLabeledRows({
+    super.key,
+    this.count = 8,
+    this.labelWidth = 180,
+    this.gap = 12,
+  });
+
+  final int count;
+  final double labelWidth;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) => SkeletonStack(
+    gap: gap,
+    children: [
+      for (var index = 0; index < count; index++)
+        Row(
+          children: [
+            SizedBox(
+              width: labelWidth,
+              child: const SkeletonText(lineHeight: 18, width: 96),
+            ),
+            const Expanded(child: SkeletonText(width: 200)),
+          ],
+        ),
+    ],
+  );
+}
+
+/// [count] loading [ListRow]s at the rows' own height: a title line,
+/// [subtitleLines] subtitle lines and a trailing block, each row over a
+/// hairline, with one more above the first.
+class SkeletonListRows extends StatelessWidget {
+  const SkeletonListRows({super.key, this.count = 6, this.subtitleLines = 1});
+
+  final int count;
+  final int subtitleLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final rule = BitcrColors.of(context).divider50;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Separator(color: rule),
+        for (var index = 0; index < count; index++)
+          ListRow(
+            title: const SkeletonText(lineHeight: 24, width: 240),
+            subtitle: subtitleLines == 0
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var line = 0; line < subtitleLines; line++)
+                        const SkeletonText(lineHeight: 18, width: 180),
+                    ],
+                  ),
+            trailing: const Skeleton(width: 64, height: 14),
+          ),
+      ],
     );
   }
 }

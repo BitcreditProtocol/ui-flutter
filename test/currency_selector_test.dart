@@ -27,9 +27,20 @@ void main() {
   test('a currency takes the flag of its country prefix', () {
     expect(currencyFlag('eur'), '🇪🇺');
     expect(currencyFlag('CHF'), '🇨🇭');
-    expect(currencyFlag('ang'), '🇳🇱');
     expect(currencyFlag('xau'), isNull);
     expect(currencyFlag('x'), isNull);
+  });
+
+  test('currencies named after another territory map to its flag', () {
+    // Curaçao, not the Netherlands: the guilder is used there and in
+    // Sint Maarten.
+    expect(currencyFlag('ANG'), '🇨🇼');
+    // The CFP franc: French Polynesia, not the non-country "XP".
+    expect(currencyFlag('xpf'), '🇵🇫');
+    // Multi-country unions stay flagless.
+    for (final code in ['XAF', 'XOF', 'XCD']) {
+      expect(currencyFlag(code), isNull, reason: code);
+    }
   });
 
   testWidgets('bitcoin units get the orange badge', (tester) async {

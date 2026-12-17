@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:bitcr_ui/src/core/system_bars.dart';
 import 'package:bitcr_ui/src/navigation/topbar.dart';
 import 'package:bitcr_ui/src/navigation/topbar_action_button.dart';
+import 'package:bitcr_ui/src/theme/breakpoints.dart';
 import 'package:bitcr_ui/src/theme/colors.dart';
 import 'package:bitcr_ui/src/theme/radii.dart';
 import 'package:bitcr_ui/src/theme/text_styles.dart';
@@ -61,9 +63,7 @@ class BottomDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = BitcrColors.of(context);
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
-    final bottomPadding = math.max(bottomInset, safeBottom) + 24;
+    final bottomPadding = bottomObstruction(context) + 24;
 
     return Padding(
       padding: EdgeInsets.only(
@@ -102,8 +102,11 @@ class BottomDrawer extends StatelessWidget {
 /// [imeSheetAnimationStyle]). Drawers without a keyboard keep the snappier
 /// material defaults.
 ///
-/// [constraints] caps the sheet, e.g. a max width on desktop; by default it
-/// spans the full width.
+/// [constraints] caps the sheet. Without it (and without a
+/// [BottomSheetThemeData.constraints] in the app theme) the sheet spans the
+/// full width of a phone-sized screen; from [BitcrBreakpoints.md] up, a tablet
+/// or desktop window, it is capped at [bottomDrawerWideMaxWidth] wide and
+/// [bottomDrawerWideMaxHeightFactor] of the screen high, centred.
 Future<T?> showBottomDrawer<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -133,10 +136,25 @@ Future<T?> showBottomDrawer<T>(
     constraints:
         constraints ??
         sheetTheme.constraints ??
-        const BoxConstraints(maxWidth: double.infinity),
+        _defaultDrawerConstraints(MediaQuery.sizeOf(context)),
     builder: (context) => _SheetInset(builder: builder),
   );
 }
+
+/// The widest a [showBottomDrawer] sheet grows by default on a wide screen.
+const double bottomDrawerWideMaxWidth = 480;
+
+/// The share of a wide screen's height a [showBottomDrawer] sheet may take by
+/// default, so a tall sheet still shows it is floating over the page.
+const double bottomDrawerWideMaxHeightFactor = 0.85;
+
+BoxConstraints _defaultDrawerConstraints(Size screen) =>
+    screen.width < BitcrBreakpoints.md
+    ? const BoxConstraints(maxWidth: double.infinity)
+    : BoxConstraints(
+        maxWidth: bottomDrawerWideMaxWidth,
+        maxHeight: screen.height * bottomDrawerWideMaxHeightFactor,
+      );
 
 /// Lifts the sheet clear of the keyboard, and of the home indicator when the
 /// keyboard is down.
@@ -155,7 +173,7 @@ class _SheetInsetState extends State<_SheetInset> {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    final live = math.max(media.viewInsets.bottom, media.viewPadding.bottom);
+    final live = bottomObstructionOf(media);
     final covered = !(ModalRoute.of(context)?.isCurrent ?? true);
     final inset = covered ? math.min(_inset ?? live, live) : live;
     _inset = inset;

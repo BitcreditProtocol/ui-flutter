@@ -1,12 +1,23 @@
 import 'dart:async';
 
 import 'package:bitcr_ui/src/core/refresh_button.dart';
+import 'package:bitcr_ui/src/theme/colors.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// A failed load: an optional [icon], the [message], optional [details] and
+/// a retry button that spins until [onRetry] settles.
+///
+/// [icon] is drawn [iconSize] in [iconColor], the error colour unless given.
+/// [selectable] lets the user select and copy the message, which helps when
+/// it carries a server error worth pasting into a bug report.
 class AppErrorView extends StatefulWidget {
   const AppErrorView({
     super.key,
     required this.message,
+    this.icon,
+    this.iconColor,
+    this.iconSize = 40,
+    this.selectable = false,
     this.details,
     this.retryLabel,
     this.onRetry,
@@ -17,6 +28,10 @@ class AppErrorView extends StatefulWidget {
        );
 
   final String message;
+  final IconData? icon;
+  final Color? iconColor;
+  final double iconSize;
+  final bool selectable;
   final Widget? details;
   final String? retryLabel;
   final FutureOr<void> Function()? onRetry;
@@ -35,7 +50,18 @@ class _AppErrorViewState extends State<AppErrorView> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(widget.message, textAlign: TextAlign.center),
+          if (widget.icon case final icon?) ...[
+            Icon(
+              icon,
+              size: widget.iconSize,
+              color: widget.iconColor ?? BitcrColors.of(context).signalError,
+            ),
+            const SizedBox(height: 16),
+          ],
+          if (widget.selectable)
+            SelectableText(widget.message, textAlign: TextAlign.center)
+          else
+            Text(widget.message, textAlign: TextAlign.center),
           if (widget.details case final details?) ...[
             const SizedBox(height: 8),
             details,

@@ -181,28 +181,32 @@ class _QrCodeState extends State<QrCode> {
   @override
   Widget build(BuildContext context) {
     final matrix = _matrix;
+    final onTap = _onTap;
 
     return GestureDetector(
-      onTap: _onTap,
-      child: Padding(
-        padding:
-            widget.padding ??
-            const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-        child: AspectRatio(
-          aspectRatio: 1,
-          child: Container(
-            decoration: const BoxDecoration(color: kQrBackgroundColor),
-            padding: widget.contentPadding,
-            child: RepaintBoundary(
-              child: switch ((_encoding, matrix)) {
-                (true, _) => const Center(child: CircularProgressIndicator()),
-                (false, final matrix?) => CustomPaint(
-                  painter: QrMatrixPainter(matrix: matrix),
-                ),
-                (false, null) =>
-                  widget.errorBuilder?.call(context) ??
-                      const QrCodeUnavailable(),
-              },
+      onTap: onTap,
+      child: MouseRegion(
+        cursor: onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
+        child: Padding(
+          padding:
+              widget.padding ??
+              const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: Container(
+              decoration: const BoxDecoration(color: kQrBackgroundColor),
+              padding: widget.contentPadding,
+              child: RepaintBoundary(
+                child: switch ((_encoding, matrix)) {
+                  (true, _) => const Center(child: CircularProgressIndicator()),
+                  (false, final matrix?) => CustomPaint(
+                    painter: QrMatrixPainter(matrix: matrix),
+                  ),
+                  (false, null) =>
+                    widget.errorBuilder?.call(context) ??
+                        const QrCodeUnavailable(),
+                },
+              ),
             ),
           ),
         ),

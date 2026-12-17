@@ -151,59 +151,65 @@ class _AnimatedQrCodeState extends State<AnimatedQrCode> {
   Widget build(BuildContext context) {
     final isAnimated = _frames.length > 1;
     final matrix = _frameMatrices?[_currentFrame];
+    final onTap = _onTap;
 
     return GestureDetector(
-      onTap: _onTap,
-      child: Padding(
-        padding:
-            widget.padding ??
-            const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final reserved = isAnimated
-                ? _kProgressGap + _kProgressHeight
-                : 0.0;
-            final available = constraints.hasBoundedHeight
-                ? constraints.maxHeight - reserved
-                : double.infinity;
-            final side = math.min(constraints.maxWidth, available);
+      onTap: onTap,
+      child: MouseRegion(
+        cursor: onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
+        child: Padding(
+          padding:
+              widget.padding ??
+              const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final reserved = isAnimated
+                  ? _kProgressGap + _kProgressHeight
+                  : 0.0;
+              final available = constraints.hasBoundedHeight
+                  ? constraints.maxHeight - reserved
+                  : double.infinity;
+              final side = math.min(constraints.maxWidth, available);
 
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox.square(
-                  dimension: side,
-                  child: Container(
-                    decoration: const BoxDecoration(color: kQrBackgroundColor),
-                    padding: widget.contentPadding,
-                    child: RepaintBoundary(
-                      child: switch ((_encoding, matrix)) {
-                        (true, _) => const Center(
-                          child: CircularProgressIndicator(),
-                        ),
-                        (false, final matrix?) => CustomPaint(
-                          painter: QrMatrixPainter(matrix: matrix),
-                        ),
-                        (false, null) =>
-                          widget.errorBuilder?.call(context) ??
-                              const QrCodeUnavailable(),
-                      },
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox.square(
+                    dimension: side,
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        color: kQrBackgroundColor,
+                      ),
+                      padding: widget.contentPadding,
+                      child: RepaintBoundary(
+                        child: switch ((_encoding, matrix)) {
+                          (true, _) => const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                          (false, final matrix?) => CustomPaint(
+                            painter: QrMatrixPainter(matrix: matrix),
+                          ),
+                          (false, null) =>
+                            widget.errorBuilder?.call(context) ??
+                                const QrCodeUnavailable(),
+                        },
+                      ),
                     ),
                   ),
-                ),
-                if (isAnimated) ...[
-                  const SizedBox(height: _kProgressGap),
-                  SizedBox(
-                    width: side,
-                    child: _ChunkProgressIndicator(
-                      currentChunk: _currentFrame,
-                      totalChunks: _frames.length,
+                  if (isAnimated) ...[
+                    const SizedBox(height: _kProgressGap),
+                    SizedBox(
+                      width: side,
+                      child: _ChunkProgressIndicator(
+                        currentChunk: _currentFrame,
+                        totalChunks: _frames.length,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

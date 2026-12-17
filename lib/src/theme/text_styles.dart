@@ -108,6 +108,20 @@ class BitcrTextStyles {
     leadingDistribution: TextLeadingDistribution.even,
     height: 18 / 12,
   );
+
+  /// Fixed-width text for machine values — keys, hashes, IDs, URLs — where
+  /// columns of characters should line up. 13px sits it optically level with
+  /// [textSmRegular] body text around it.
+  TextStyle mono({Color? color}) => TextStyle(
+    fontFamily: BitcrFonts.mono,
+    fontFamilyFallback: BitcrFonts.monoFallback,
+    fontSize: 13,
+    fontWeight: FontWeight.w400,
+    color: color ?? colors.text300,
+    letterSpacing: 0,
+    leadingDistribution: TextLeadingDistribution.even,
+    height: 20 / 13,
+  );
 }
 
 extension BitcrTextStylesContext on BuildContext {

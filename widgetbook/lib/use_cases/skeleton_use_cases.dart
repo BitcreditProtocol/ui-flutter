@@ -60,3 +60,49 @@ Widget skeletonPlayground(BuildContext context) => Padding(
     ),
   ),
 );
+
+@widgetbook.UseCase(name: 'Default', type: SkeletonLines)
+Widget skeletonLinesDefault(BuildContext context) => Padding(
+  padding: const EdgeInsets.all(20),
+  child: SkeletonLines(
+    lines: context.knobs.int.slider(
+      label: 'Lines',
+      initialValue: 3,
+      min: 1,
+      max: 8,
+    ),
+  ),
+);
+
+/// With the platform's reduce-motion setting on, the blocks hold still.
+@widgetbook.UseCase(name: 'Reduced motion', type: Skeleton)
+Widget skeletonReducedMotion(BuildContext context) => MediaQuery(
+  data: MediaQuery.of(context).copyWith(disableAnimations: true),
+  child: const Padding(padding: EdgeInsets.all(20), child: SkeletonLines()),
+);
+
+/// Loading [ListRow]s, at the height the real rows will take.
+@widgetbook.UseCase(name: 'Default', type: SkeletonListRows)
+Widget skeletonListRowsDefault(BuildContext context) => Padding(
+  padding: const EdgeInsets.all(20),
+  child: SkeletonListRows(
+    count: context.knobs.int.slider(
+      label: 'Rows',
+      initialValue: 4,
+      min: 1,
+      max: 10,
+    ),
+    subtitleLines: context.knobs.int.slider(
+      label: 'Subtitle lines',
+      initialValue: 1,
+      min: 0,
+      max: 3,
+    ),
+  ),
+);
+
+@widgetbook.UseCase(name: 'Default', type: SkeletonLabeledRows)
+Widget skeletonLabeledRowsDefault(BuildContext context) => const Padding(
+  padding: EdgeInsets.all(20),
+  child: SkeletonLabeledRows(count: 6),
+);

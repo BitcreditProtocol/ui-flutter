@@ -111,6 +111,11 @@ Widget textStylesScale(BuildContext context) {
           style: t.textXsRegular(),
           sample: 'Field label, smallest step',
         ),
+        _Specimen(
+          name: 'mono',
+          style: t.mono(),
+          sample: 'bitcr1qw508d6qejxtdg4y5r3zarvary0c5',
+        ),
       ],
     ),
   );

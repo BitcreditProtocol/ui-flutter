@@ -11,6 +11,8 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+import 'package:bitcr_ui_widgetbook/use_cases/amount_with_unit_use_cases.dart'
+    as _bitcr_ui_widgetbook_use_cases_amount_with_unit_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/animated_qr_code_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_animated_qr_code_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/animated_trailing_icon_use_cases.dart'
@@ -21,6 +23,8 @@ import 'package:bitcr_ui_widgetbook/use_cases/avatar_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_avatar_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/backup_dot_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_backup_dot_use_cases;
+import 'package:bitcr_ui_widgetbook/use_cases/bitcr_card_use_cases.dart'
+    as _bitcr_ui_widgetbook_use_cases_bitcr_card_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/bottom_drawer_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_bottom_drawer_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/bottom_navigation_use_cases.dart'
@@ -35,12 +39,16 @@ import 'package:bitcr_ui_widgetbook/use_cases/country_selector_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_country_selector_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/currency_selector_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_currency_selector_use_cases;
+import 'package:bitcr_ui_widgetbook/use_cases/date_time_text_use_cases.dart'
+    as _bitcr_ui_widgetbook_use_cases_date_time_text_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/dropdown_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_dropdown_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/empty_state_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_empty_state_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/filter_chip_button_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_filter_chip_button_use_cases;
+import 'package:bitcr_ui_widgetbook/use_cases/filter_sheet_use_cases.dart'
+    as _bitcr_ui_widgetbook_use_cases_filter_sheet_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/flow_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_flow_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/form_controls_use_cases.dart'
@@ -49,6 +57,10 @@ import 'package:bitcr_ui_widgetbook/use_cases/identity_switcher_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_identity_switcher_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/indicators_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_indicators_use_cases;
+import 'package:bitcr_ui_widgetbook/use_cases/legal_text_use_cases.dart'
+    as _bitcr_ui_widgetbook_use_cases_legal_text_use_cases;
+import 'package:bitcr_ui_widgetbook/use_cases/list_row_use_cases.dart'
+    as _bitcr_ui_widgetbook_use_cases_list_row_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/navigate_back_button_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_navigate_back_button_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/page_transitions_use_cases.dart'
@@ -65,6 +77,8 @@ import 'package:bitcr_ui_widgetbook/use_cases/refresh_button_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_refresh_button_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/screen_header_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_screen_header_use_cases;
+import 'package:bitcr_ui_widgetbook/use_cases/scrollable_page_use_cases.dart'
+    as _bitcr_ui_widgetbook_use_cases_scrollable_page_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/search_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_search_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/seed_phrase_grid_use_cases.dart'
@@ -77,6 +91,8 @@ import 'package:bitcr_ui_widgetbook/use_cases/selection_cards_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_selection_cards_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/selection_drawer_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_selection_drawer_use_cases;
+import 'package:bitcr_ui_widgetbook/use_cases/selection_mode_use_cases.dart'
+    as _bitcr_ui_widgetbook_use_cases_selection_mode_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/separator_use_cases.dart'
     as _bitcr_ui_widgetbook_use_cases_separator_use_cases;
 import 'package:bitcr_ui_widgetbook/use_cases/settings_section_use_cases.dart'
@@ -109,6 +125,31 @@ final directories = <_widgetbook.WidgetbookNode>[
   _widgetbook.WidgetbookFolder(
     name: 'core',
     children: [
+      _widgetbook.WidgetbookComponent(
+        name: 'AmountWithUnit',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Fitting a narrow width',
+            builder: _bitcr_ui_widgetbook_use_cases_amount_with_unit_use_cases
+                .amountWithUnitFit,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Payment amount',
+            builder: _bitcr_ui_widgetbook_use_cases_amount_with_unit_use_cases
+                .amountWithUnitPayment,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Playground',
+            builder: _bitcr_ui_widgetbook_use_cases_amount_with_unit_use_cases
+                .amountWithUnitPlayground,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Unit first, derived style',
+            builder: _bitcr_ui_widgetbook_use_cases_amount_with_unit_use_cases
+                .amountWithUnitUnitFirst,
+          ),
+        ],
+      ),
       _widgetbook.WidgetbookComponent(
         name: 'AnimatedTrailingIcon',
         useCases: [
@@ -266,6 +307,26 @@ final directories = <_widgetbook.WidgetbookNode>[
         ],
       ),
       _widgetbook.WidgetbookComponent(
+        name: 'BitcrCard',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Borderless',
+            builder: _bitcr_ui_widgetbook_use_cases_bitcr_card_use_cases
+                .bitcrCardBorderless,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _bitcr_ui_widgetbook_use_cases_bitcr_card_use_cases
+                .bitcrCardDefault,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Playground',
+            builder: _bitcr_ui_widgetbook_use_cases_bitcr_card_use_cases
+                .bitcrCardPlayground,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
         name: 'Button',
         useCases: [
           _widgetbook.WidgetbookUseCase(
@@ -277,6 +338,11 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'Full width pair',
             builder: _bitcr_ui_widgetbook_use_cases_button_use_cases
                 .buttonFullWidthPair,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Loading',
+            builder:
+                _bitcr_ui_widgetbook_use_cases_button_use_cases.buttonLoading,
           ),
           _widgetbook.WidgetbookUseCase(
             name: 'Outline',
@@ -331,6 +397,26 @@ final directories = <_widgetbook.WidgetbookNode>[
         ],
       ),
       _widgetbook.WidgetbookComponent(
+        name: 'DateTimeText',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'From a DateTime',
+            builder: _bitcr_ui_widgetbook_use_cases_date_time_text_use_cases
+                .dateTimeTextFromDateTime,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'DateTimeTextGroup',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Details card group',
+            builder: _bitcr_ui_widgetbook_use_cases_date_time_text_use_cases
+                .dateTimeTextGroup,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
         name: 'FieldInfoButton',
         useCases: [
           _widgetbook.WidgetbookUseCase(
@@ -377,6 +463,21 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'Around an empty state',
             builder: _bitcr_ui_widgetbook_use_cases_button_helpers_use_cases
                 .huggingOutlinedButtonsDefault,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'ListRow',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Playground',
+            builder: _bitcr_ui_widgetbook_use_cases_list_row_use_cases
+                .listRowPlayground,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Section of rows',
+            builder: _bitcr_ui_widgetbook_use_cases_list_row_use_cases
+                .listRowSection,
           ),
         ],
       ),
@@ -608,6 +709,11 @@ final directories = <_widgetbook.WidgetbookNode>[
             builder: _bitcr_ui_widgetbook_use_cases_skeleton_use_cases
                 .skeletonPlayground,
           ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Reduced motion',
+            builder: _bitcr_ui_widgetbook_use_cases_skeleton_use_cases
+                .skeletonReducedMotion,
+          ),
         ],
       ),
       _widgetbook.WidgetbookComponent(
@@ -623,6 +729,12 @@ final directories = <_widgetbook.WidgetbookNode>[
       _widgetbook.WidgetbookComponent(
         name: 'TruncatedTextPopover',
         useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Full-text dialog',
+            builder:
+                _bitcr_ui_widgetbook_use_cases_truncated_text_popover_use_cases
+                    .fullTextDialog,
+          ),
           _widgetbook.WidgetbookUseCase(
             name: 'Layout overflow',
             builder:
@@ -1265,6 +1377,11 @@ final directories = <_widgetbook.WidgetbookNode>[
                 .appErrorViewWithDetails,
           ),
           _widgetbook.WidgetbookUseCase(
+            name: 'With icon, selectable',
+            builder: _bitcr_ui_widgetbook_use_cases_flow_use_cases
+                .appErrorViewWithIcon,
+          ),
+          _widgetbook.WidgetbookUseCase(
             name: 'With retry',
             builder: _bitcr_ui_widgetbook_use_cases_flow_use_cases
                 .appErrorViewWithRetry,
@@ -1338,6 +1455,86 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'In a sized box',
             builder: _bitcr_ui_widgetbook_use_cases_qr_code_use_cases
                 .exactQrCodeSized,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'FilterChipRow',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Toolbar row',
+            builder: _bitcr_ui_widgetbook_use_cases_filter_sheet_use_cases
+                .filterChipRow,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'FilterOptionRow',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Rows',
+            builder: _bitcr_ui_widgetbook_use_cases_filter_sheet_use_cases
+                .filterRows,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'FilterRadioOption',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Radio page',
+            builder: _bitcr_ui_widgetbook_use_cases_filter_sheet_use_cases
+                .filterRadioPage,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'FilterSheet',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Chip sheet',
+            builder: _bitcr_ui_widgetbook_use_cases_filter_sheet_use_cases
+                .filterSheetChips,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'LegalDrawer',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Drawer',
+            builder:
+                _bitcr_ui_widgetbook_use_cases_legal_text_use_cases.legalDrawer,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'LegalPage',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Page with actions',
+            builder:
+                _bitcr_ui_widgetbook_use_cases_legal_text_use_cases.legalPage,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'LegalText',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Text',
+            builder:
+                _bitcr_ui_widgetbook_use_cases_legal_text_use_cases.legalText,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'ListSectionHeader',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Sizes',
+            builder: _bitcr_ui_widgetbook_use_cases_list_row_use_cases
+                .listSectionHeaderSizes,
           ),
         ],
       ),
@@ -1427,6 +1624,36 @@ final directories = <_widgetbook.WidgetbookNode>[
         ],
       ),
       _widgetbook.WidgetbookComponent(
+        name: 'QrCodeDialog',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Desktop dialog',
+            builder: _bitcr_ui_widgetbook_use_cases_qr_code_use_cases
+                .qrCodeDialogDemo,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'ScrollablePage',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Empty state',
+            builder: _bitcr_ui_widgetbook_use_cases_scrollable_page_use_cases
+                .scrollablePageEmpty,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Long content',
+            builder: _bitcr_ui_widgetbook_use_cases_scrollable_page_use_cases
+                .scrollablePageLong,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Pull to refresh',
+            builder: _bitcr_ui_widgetbook_use_cases_scrollable_page_use_cases
+                .scrollablePageRefresh,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
         name: 'SeedPhraseGrid',
         useCases: [
           _widgetbook.WidgetbookUseCase(
@@ -1492,6 +1719,46 @@ final directories = <_widgetbook.WidgetbookNode>[
         ],
       ),
       _widgetbook.WidgetbookComponent(
+        name: 'SelectionHeaderAction',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'List in selection mode',
+            builder: _bitcr_ui_widgetbook_use_cases_selection_mode_use_cases
+                .selectionModeList,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'SkeletonLabeledRows',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _bitcr_ui_widgetbook_use_cases_skeleton_use_cases
+                .skeletonLabeledRowsDefault,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'SkeletonLines',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _bitcr_ui_widgetbook_use_cases_skeleton_use_cases
+                .skeletonLinesDefault,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'SkeletonListRows',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _bitcr_ui_widgetbook_use_cases_skeleton_use_cases
+                .skeletonListRowsDefault,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
         name: 'SuccessLayout',
         useCases: [
           _widgetbook.WidgetbookUseCase(
@@ -1528,6 +1795,11 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'Push and pop',
             builder: _bitcr_ui_widgetbook_use_cases_page_transitions_use_cases
                 .pageTransitionsPushPop,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Reduced motion',
+            builder: _bitcr_ui_widgetbook_use_cases_page_transitions_use_cases
+                .pageTransitionsReducedMotion,
           ),
         ],
       ),

@@ -118,3 +118,26 @@ Widget truncatedPlayground(BuildContext context) {
     ),
   );
 }
+
+/// [showFullTextDialog] on its own, in its titled form: a header over the
+/// value in a bordered well, as the wallet shows a mint or relay URL.
+@widgetbook.UseCase(name: 'Full-text dialog', type: TruncatedTextPopover)
+Widget fullTextDialog(BuildContext context) => Center(
+  child: Builder(
+    builder: (context) {
+      final titled = context.knobs.boolean(label: 'Title', initialValue: true);
+      final copy = context.knobs.boolean(label: 'Copy button');
+
+      return Button(
+        onPressed: () => showFullTextDialog(
+          context,
+          text: 'https://wildcat-mint.example.com/v1/a/long/path',
+          title: titled ? 'Mint' : null,
+          icon: titled ? LucideIcons300.landmark : null,
+          copyLabel: copy ? 'Copy' : null,
+        ),
+        child: const Text('Open dialog'),
+      );
+    },
+  ),
+);

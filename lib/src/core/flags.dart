@@ -6,9 +6,16 @@ const _flaglessCurrencies = {
   'xdr',
   'xof',
   'xpd',
-  'xpf',
   'xpt',
 };
+
+/// Currencies whose code does not start with the issuing country's code.
+///
+/// The Netherlands Antillean guilder is the currency of Curaçao (and Sint
+/// Maarten), not of the Netherlands; the CFP franc is issued for French
+/// Polynesia, New Caledonia and Wallis and Futuna, of which French Polynesia
+/// is the largest.
+const _currencyCountries = {'ang': 'CW', 'xpf': 'PF'};
 
 String? countryFlag(String? country) {
   final upper = country?.toUpperCase() ?? '';
@@ -23,5 +30,5 @@ String? currencyFlag(String code) {
 
   if (lower.length < 2 || _flaglessCurrencies.contains(lower)) return null;
 
-  return countryFlag(lower == 'ang' ? 'NL' : lower.substring(0, 2));
+  return countryFlag(_currencyCountries[lower] ?? lower.substring(0, 2));
 }

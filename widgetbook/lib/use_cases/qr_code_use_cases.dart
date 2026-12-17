@@ -58,3 +58,29 @@ Widget exactQrCodeSized(BuildContext context) {
     ),
   );
 }
+
+/// The desktop form: a dialog with the code, its value as selectable mono
+/// text and a close button. Long data switches to an animated code; tap the
+/// code to enlarge it fullscreen.
+@widgetbook.UseCase(name: 'Desktop dialog', type: QrCodeDialog)
+Widget qrCodeDialogDemo(BuildContext context) {
+  final isLong = context.knobs.boolean(label: 'Long (animated) data');
+  final data = isLong ? _address * 60 : _address;
+
+  return Center(
+    child: Builder(
+      builder: (context) => Button(
+        onPressed: () => showQrCodeDialog(
+          context,
+          data: data,
+          title: 'Deposit address',
+          caption: isLong
+              ? 'Too long for one code: scan until every part is read.'
+              : 'Scan with any Bitcoin wallet.',
+          closeLabel: 'Close',
+        ),
+        child: const Text('Show QR code'),
+      ),
+    ),
+  );
+}
