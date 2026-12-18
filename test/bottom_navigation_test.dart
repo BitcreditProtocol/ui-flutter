@@ -56,4 +56,45 @@ void main() {
 
     expect(iconColor(tester, LucideIcons300.house), colors.text200);
   });
+
+  testWidgets('a tab can draw its own icon and still reads as a button', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: BitcrTheme.light,
+        home: Scaffold(
+          bottomNavigationBar: BottomNavigation(
+            currentIndex: 0,
+            onTap: (_) {},
+            items: const [
+              NavItem(label: 'Home', icon: LucideIcons300.house),
+              NavItem(
+                label: 'New',
+                iconWidget: SizedBox.square(key: Key('create'), dimension: 24),
+                color: orange,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('create')), findsOneWidget);
+    expect(labelColor(tester, 'New'), orange);
+    expect(
+      tester.getSemantics(find.text('Home')),
+      matchesSemantics(
+        label: 'Home',
+        isButton: true,
+        isSelected: true,
+        hasSelectedState: true,
+        hasTapAction: true,
+      ),
+    );
+
+    semantics.dispose();
+  });
 }

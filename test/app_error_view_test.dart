@@ -103,4 +103,46 @@ void main() {
     expect(_isSpinning(tester), isFalse);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('without an icon or selection it stays plain text', (
+    tester,
+  ) async {
+    await _pumpError(tester);
+
+    expect(find.byType(Icon), findsNothing);
+    expect(find.byType(SelectableText), findsNothing);
+  });
+
+  testWidgets('an icon sits above the message in the error colour', (
+    tester,
+  ) async {
+    await pumpInApp(
+      tester,
+      const AppErrorView(
+        message: 'Could not load',
+        icon: LucideIcons300.cloudOff,
+      ),
+    );
+
+    final icon = tester.widget<Icon>(find.byIcon(LucideIcons300.cloudOff));
+
+    expect(icon.size, 40);
+    expect(icon.color, BitcrColors.light.signalError);
+    expect(
+      tester.getBottomLeft(find.byType(Icon)).dy + 16,
+      tester.getTopLeft(find.text('Could not load')).dy,
+    );
+  });
+
+  testWidgets('a selectable message can be selected', (tester) async {
+    await pumpInApp(
+      tester,
+      const AppErrorView(message: 'HTTP 502 from mint', selectable: true),
+    );
+
+    expect(
+      find.widgetWithText(SelectableText, 'HTTP 502 from mint'),
+      findsOneWidget,
+    );
+  });
 }

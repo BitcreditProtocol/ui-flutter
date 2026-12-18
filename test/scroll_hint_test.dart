@@ -39,6 +39,42 @@ double _arrowOpacity(WidgetTester tester) => tester
     .opacity;
 
 void main() {
+  // a page that only scrolls while it is short (the shared-QR screen) swaps
+  // its scroll view for a plain column once it fits; that sends no notice,
+  // so the hint used to stay over the content with nothing to scroll
+  testWidgets('the hint goes once its scroll view is gone', (tester) async {
+    final isShort = ValueNotifier(true);
+    addTearDown(isShort.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: BitcrTheme.light,
+        home: Scaffold(
+          body: ScrollHint(
+            child: ValueListenableBuilder(
+              valueListenable: isShort,
+              builder: (context, short, _) => short
+                  ? ListView(
+                      children: [for (var i = 0; i < 60; i++) Text('line $i')],
+                    )
+                  : const Column(children: [Text('fits')]),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(ScrollHint.duration);
+    expect(_arrowOpacity(tester), 1);
+
+    isShort.value = false;
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(ScrollHint.duration);
+
+    expect(_arrowOpacity(tester), 0);
+  });
+
   testWidgets('content that shrinks to fit drops the hint at once', (
     tester,
   ) async {

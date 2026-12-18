@@ -28,7 +28,7 @@ class _SkeletonState extends State<Skeleton>
   late final _controller = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 2),
-  )..repeat();
+  );
 
   late final _opacity = TweenSequence([
     TweenSequenceItem(
@@ -40,6 +40,19 @@ class _SkeletonState extends State<Skeleton>
       weight: 1,
     ),
   ]).animate(_controller);
+
+  /// Under reduced motion the block holds still at full opacity instead of
+  /// pulsing, and picks the pulse back up when the setting is turned off.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
 
   @override
   void dispose() {

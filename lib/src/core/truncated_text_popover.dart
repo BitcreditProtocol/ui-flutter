@@ -1,5 +1,6 @@
 import 'package:bitcr_ui/src/theme/colors.dart';
 import 'package:bitcr_ui/src/theme/radii.dart';
+import 'package:bitcr_ui/src/theme/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons_200.dart';
@@ -241,15 +242,12 @@ class _TruncatedTextPopoverState extends State<TruncatedTextPopover> {
 
   void _onTap() {
     if (!_shouldShowPopover) return;
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => _FullTextDialog(
-        text: widget.text,
-        showCopyButton: widget.showCopyButton,
-        copyLabel: widget.copyLabel,
-        onCopied: widget.onCopied,
-        style: widget.style,
-      ),
+    showFullTextDialog(
+      context,
+      text: widget.text,
+      style: widget.style,
+      copyLabel: widget.showCopyButton ? widget.copyLabel : null,
+      onCopied: widget.onCopied,
     );
   }
 
@@ -330,25 +328,143 @@ class _TruncatedTextPopoverState extends State<TruncatedTextPopover> {
   }
 }
 
-/// Full-text dialog
+/// Shows [text] in full, selectable, in a dialog that closes on a tap outside.
+///
+/// Without a [title] the text sits centred on its own, which is how
+/// [TruncatedTextPopover] reveals a value it had to shorten. With one, the
+/// dialog gets a header (the [title] after an optional [icon]) and the text
+/// sits start-aligned in a bordered well below it: the form for showing one
+/// labelled value, such as a mint or relay URL.
+///
+/// [style] is merged over the dialog's own text style. A [copyLabel] adds a
+/// copy button with that label; it writes [text] to the clipboard and then
+/// calls [onCopied], where the app shows its confirmation.
+Future<void> showFullTextDialog(
+  BuildContext context, {
+  required String text,
+  String? title,
+  IconData? icon,
+  TextStyle? style,
+  String? copyLabel,
+  VoidCallback? onCopied,
+}) => showDialog<void>(
+  context: context,
+  builder: (context) => _FullTextDialog(
+    text: text,
+    title: title,
+    icon: icon,
+    style: style,
+    copyLabel: copyLabel,
+    onCopied: onCopied,
+  ),
+);
+
 class _FullTextDialog extends StatelessWidget {
   const _FullTextDialog({
     required this.text,
-    required this.showCopyButton,
+    required this.title,
+    required this.icon,
+    required this.style,
     required this.copyLabel,
     required this.onCopied,
-    this.style,
   });
 
   final String text;
-  final bool showCopyButton;
+  final String? title;
+  final IconData? icon;
+  final TextStyle? style;
   final String? copyLabel;
   final VoidCallback? onCopied;
-  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final colors = BitcrColors.of(context);
+    final title = this.title;
+
+    // Deliberately overrides the trigger's style: the dialog shows the value
+    // plainly, without the dashed underline that marks it as truncated.
+    final textStyle = (style ?? const TextStyle()).copyWith(
+      fontSize: 14,
+      color: colors.text300,
+      decoration: TextDecoration.none,
+    );
+
+    final copyButton = copyLabel == null
+        ? null
+        : _CopyButton(
+            value: text,
+            label: copyLabel!,
+            onCopied: onCopied,
+            labeled: true,
+          );
+
+    final Widget content;
+
+    if (title == null) {
+      content = Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                child: SelectableText(
+                  text,
+                  textAlign: TextAlign.center,
+                  style: textStyle,
+                ),
+              ),
+            ),
+            if (copyButton != null) ...[const SizedBox(height: 12), copyButton],
+          ],
+        ),
+      );
+    } else {
+      content = Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              spacing: 8,
+              children: [
+                if (icon case final icon?)
+                  Icon(icon, size: 16, color: colors.brand200),
+                Expanded(
+                  child: Text(title, style: context.bitcrText.textSmMedium()),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Flexible(
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(BitcrRadius.md),
+                  border: Border.all(color: colors.divider75),
+                ),
+                child: SingleChildScrollView(
+                  child: SelectableText(
+                    text,
+                    style: textStyle.copyWith(
+                      fontWeight: FontWeight.w500,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (copyButton != null) ...[
+              const SizedBox(height: 12),
+              Center(child: copyButton),
+            ],
+          ],
+        ),
+      );
+    }
 
     return Dialog(
       backgroundColor: colors.elevation50,
@@ -357,41 +473,11 @@ class _FullTextDialog extends StatelessWidget {
         side: BorderSide(color: colors.divider75),
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: 320, maxWidth: 400),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Flexible(
-                child: SingleChildScrollView(
-                  child: SelectableText(
-                    text,
-                    textAlign: TextAlign.center,
-                    // Deliberately overrides the trigger's style: the dialog
-                    // shows the value plainly, without the dashed underline
-                    // that marks it as truncated.
-                    style: (style ?? const TextStyle()).copyWith(
-                      fontSize: 14,
-                      color: colors.text300,
-                      decoration: TextDecoration.none,
-                    ),
-                  ),
-                ),
-              ),
-              if (showCopyButton) ...[
-                const SizedBox(height: 12),
-                _CopyButton(
-                  value: text,
-                  label: copyLabel!,
-                  onCopied: onCopied,
-                  labeled: true,
-                ),
-              ],
-            ],
-          ),
+        constraints: BoxConstraints(
+          maxHeight: title == null ? 320 : 480,
+          maxWidth: 400,
         ),
+        child: content,
       ),
     );
   }

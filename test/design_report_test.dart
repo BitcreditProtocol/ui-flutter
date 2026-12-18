@@ -1,8 +1,3 @@
-// Pins the component fixes from the "Report-flutter" page of the Wallet Figma
-// file (Dec 2026), where design compared each Flutter component against the
-// design system and wrote down what had to change. Each test names the note it
-// enforces, so a later change that undoes one fails loudly.
-
 import 'package:bitcr_ui/bitcr_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +34,7 @@ void main() {
         'primary',
         'outline',
         'disabled',
+        'link',
       ]);
     });
   });
@@ -75,8 +71,6 @@ void main() {
       });
     }
 
-    // Apps still on the retired sizes keep compiling and render at the
-    // nearest design size until they migrate.
     testWidgets('retired sizes render at the nearest design size', (
       tester,
     ) async {

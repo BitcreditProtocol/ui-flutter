@@ -40,6 +40,7 @@ class _ScrollHintState extends State<ScrollHint> {
   var _isScrolled = false;
   var _viewport = EdgeInsets.zero;
   var _animate = true;
+  var _isWatching = false;
 
   bool _onNotification(ScrollNotification notification) {
     _update(
@@ -98,6 +99,8 @@ class _ScrollHintState extends State<ScrollHint> {
         _viewport = viewport;
         _animate = animate;
       });
+
+      _watchScrollable();
     }
 
     final phase = SchedulerBinding.instance.schedulerPhase;
@@ -109,6 +112,27 @@ class _ScrollHintState extends State<ScrollHint> {
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) => apply());
     }
+  }
+
+  void _watchScrollable() {
+    if (_isWatching || !(_hasMoreBelow || _isScrolled)) return;
+
+    _isWatching = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _isWatching = false;
+
+      if (!mounted || !(_hasMoreBelow || _isScrolled)) return;
+
+      if (_scrollable?.mounted ?? false) return _watchScrollable();
+
+      setState(() {
+        _hasMoreBelow = false;
+        _isScrolled = false;
+        _position = null;
+        _scrollable = null;
+        _animate = true;
+      });
+    });
   }
 
   EdgeInsets? _measureViewport() {

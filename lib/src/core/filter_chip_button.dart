@@ -14,17 +14,24 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 ///
 /// The border and the check animate on the one [AnimatedTrailingIcon.duration]
 /// so the chip reads as a single change rather than two.
+///
+/// A [trailing] widget, such as a remove icon, takes the check's place. The
+/// chip sizes to its content, so it also works in a horizontally scrolling row.
 class FilterChipButton extends StatelessWidget {
   const FilterChipButton({
     super.key,
     required this.label,
     required this.selected,
     required this.onTap,
+    this.trailing,
+    this.showsCheck = true,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final Widget? trailing;
+  final bool showsCheck;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +58,7 @@ class FilterChipButton extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Flexible(
@@ -64,13 +72,17 @@ class FilterChipButton extends StatelessWidget {
                       ),
                     ),
                   ),
-                  AnimatedTrailingIcon(
-                    icon: LucideIcons.check,
-                    visible: selected,
-                    size: 16,
-                    gap: 8,
-                    color: colors.text300,
-                  ),
+                  if (trailing case final trailing?) ...[
+                    const SizedBox(width: 8),
+                    trailing,
+                  ] else
+                    AnimatedTrailingIcon(
+                      icon: LucideIcons.check,
+                      visible: selected && showsCheck,
+                      size: 16,
+                      gap: 8,
+                      color: colors.text300,
+                    ),
                 ],
               ),
             ),

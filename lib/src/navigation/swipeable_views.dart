@@ -1,3 +1,4 @@
+import 'package:bitcr_ui/src/theme/durations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A horizontally swipeable pager for tab-bar screens, keeping the selected
@@ -15,7 +16,7 @@ class SwipeableViews extends StatefulWidget {
   final ValueChanged<int> onIndexChanged;
   final List<Widget> children;
 
-  static const Duration duration = Duration(milliseconds: 250);
+  static const Duration duration = BitcrDurations.normal;
 
   @override
   State<SwipeableViews> createState() => _SwipeableViewsState();

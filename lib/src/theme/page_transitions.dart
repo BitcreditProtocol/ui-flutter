@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransition;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,8 +27,21 @@ const double kPageScaleFactor = 1.03;
 /// applies to ordinary pushes without call sites doing anything. An app that
 /// drives a transition by hand — say to slide the content while pinning a nav
 /// bar — can call [buildTransitions] directly.
+///
+/// When the platform asks for reduced motion
+/// ([MediaQuery.disableAnimationsOf]) pages swap without any animation, and
+/// without the swipe-back gesture, which would have nothing to drag.
+///
+/// With [allowSnapshotting], the default, a page that another route is
+/// sliding over (or off) is drawn from a snapshot while it zooms, rather than
+/// re-rendered every frame. That keeps a heavy page (a table, a chart) from
+/// dropping frames during the transition, at the cost of freezing its own
+/// animations for those few hundred milliseconds. It never applies on the web,
+/// where the HTML renderer cannot snapshot reliably.
 class BitcrPageTransitionsBuilder extends PageTransitionsBuilder {
-  const BitcrPageTransitionsBuilder();
+  const BitcrPageTransitionsBuilder({this.allowSnapshotting = true});
+
+  final bool allowSnapshotting;
 
   @override
   Widget buildTransitions<T>(
@@ -37,10 +51,14 @@ class BitcrPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+
     final detector = _SwipeBackGestureDetector<T>(
       key: GlobalObjectKey(route),
       route: route,
-      child: child,
+      child: allowSnapshotting
+          ? _SnapshotWhileCovered(animation: secondaryAnimation, child: child)
+          : child,
     );
 
     final userGestureInProgress =
@@ -180,6 +198,58 @@ class _TransitionWarmUpState extends State<TransitionWarmUp>
       ),
     );
   }
+}
+
+/// Draws [child] from a snapshot while [animation] — the route's secondary
+/// animation, i.e. another route covering or uncovering it — runs.
+class _SnapshotWhileCovered extends StatefulWidget {
+  const _SnapshotWhileCovered({required this.animation, required this.child});
+
+  final Animation<double> animation;
+  final Widget child;
+
+  @override
+  State<_SnapshotWhileCovered> createState() => _SnapshotWhileCoveredState();
+}
+
+class _SnapshotWhileCoveredState extends State<_SnapshotWhileCovered> {
+  final _controller = SnapshotController();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.animation.addStatusListener(_onStatus);
+    _onStatus(widget.animation.status);
+  }
+
+  @override
+  void didUpdateWidget(_SnapshotWhileCovered oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.animation != widget.animation) {
+      oldWidget.animation.removeStatusListener(_onStatus);
+      widget.animation.addStatusListener(_onStatus);
+      _onStatus(widget.animation.status);
+    }
+  }
+
+  void _onStatus(AnimationStatus status) =>
+      _controller.allowSnapshotting = !kIsWeb && status.isAnimating;
+
+  @override
+  void dispose() {
+    widget.animation.removeStatusListener(_onStatus);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SnapshotWidget(
+    controller: _controller,
+    mode: SnapshotMode.permissive,
+    autoresize: true,
+    child: widget.child,
+  );
 }
 
 class _SwipeBackGestureDetector<T> extends StatefulWidget {
