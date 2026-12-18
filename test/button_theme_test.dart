@@ -127,4 +127,29 @@ void main() {
     expect(_bg(style), Colors.transparent);
     expect(style.foregroundColor?.resolve({}), colors.baseInactive);
   });
+
+  // a cap at 40 px cut the label of a link with more padding in half
+  // (eBill's "Paste from clipboard" on the restore screen)
+  testWidgets('a link with more padding grows instead of clipping', (
+    tester,
+  ) async {
+    await _style(
+      tester,
+      Button(
+        variant: ButtonVariant.link,
+        onPressed: () {},
+        style: const ButtonStyle(
+          padding: WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          ),
+        ),
+        child: const Text('Paste from clipboard'),
+      ),
+    );
+
+    expect(
+      tester.getSize(find.byType(ElevatedButton)).height,
+      greaterThanOrEqualTo(52),
+    );
+  });
 }

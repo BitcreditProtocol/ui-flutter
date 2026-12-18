@@ -127,7 +127,8 @@ class Button extends StatelessWidget {
     final minimumSize = isLink
         ? const Size(64, 40)
         : Size(expand ? double.infinity : 0, height);
-    final maximumSize = Size(double.infinity, isLink ? 40 : height);
+    // a link grows with its padding and text size, as a text button does
+    final maximumSize = isLink ? Size.infinite : Size(double.infinity, height);
 
     final defaultStyle = ButtonStyle(
       backgroundColor: WidgetStateProperty.all(bg),
