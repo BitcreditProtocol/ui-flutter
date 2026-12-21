@@ -124,9 +124,6 @@ void main() {
     expect(painted(), everyElement(0));
   });
 
-  // eBill tab pages are built fresh on every switch; the hint only learnt
-  // about the overflow from the scroll notice after the first frame, so it
-  // came on one frame late and the page's bottom flickered (E-Bill-frontend#2647)
   group('the first frame', () {
     Future<void> pumpOnce(WidgetTester tester, int lines) => tester.pumpWidget(
       MaterialApp(

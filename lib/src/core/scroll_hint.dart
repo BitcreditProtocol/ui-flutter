@@ -43,8 +43,6 @@ class _ScrollHintState extends State<ScrollHint> {
   var _animate = true;
   var _isWatching = false;
 
-  // whether a scroll notice has arrived yet; until then the overlay reads the
-  // scroll view itself (see _readExtents)
   var _hasMetrics = false;
   final _content = GlobalKey();
 
@@ -171,14 +169,9 @@ class _ScrollHintState extends State<ScrollHint> {
     );
   }
 
-  /// The first vertical scroll view under [ScrollHint.child], read during
-  /// the overlay's layout, which comes after the child's in the [Stack].
-  /// Flutter sends the first scroll notice only after the first frame is
-  /// painted; without this a newly built page showed its hint a frame late.
   ({bool hasMoreBelow, bool isScrolled})? _readExtents() {
     ViewportOffset? offset;
 
-    // the render tree, since elements can't be walked during a build
     void visit(RenderObject node) {
       if (offset != null) return;
 
@@ -229,8 +222,6 @@ class _ScrollHintState extends State<ScrollHint> {
           child: KeyedSubtree(key: _content, child: widget.child),
         ),
       ),
-      // positioned, so laid out after the child: the scroll view already
-      // knows its extents when the first frame's overlay is built
       Positioned.fill(
         child: LayoutBuilder(
           builder: (context, _) {
