@@ -1,5 +1,6 @@
 import 'package:bitcr_ui/src/theme/colors.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -41,6 +42,9 @@ class _ScrollHintState extends State<ScrollHint> {
   var _viewport = EdgeInsets.zero;
   var _animate = true;
   var _isWatching = false;
+
+  var _hasMetrics = false;
+  final _content = GlobalKey();
 
   bool _onNotification(ScrollNotification notification) {
     _update(
@@ -85,6 +89,7 @@ class _ScrollHintState extends State<ScrollHint> {
     void apply() {
       if (!mounted) return;
 
+      _hasMetrics = true;
       final viewport = _measureViewport() ?? _viewport;
 
       if (hasMoreBelow == _hasMoreBelow &&
@@ -164,6 +169,37 @@ class _ScrollHintState extends State<ScrollHint> {
     );
   }
 
+  ({bool hasMoreBelow, bool isScrolled})? _readExtents() {
+    ViewportOffset? offset;
+
+    void visit(RenderObject node) {
+      if (offset != null) return;
+
+      if (node is RenderViewportBase && node.axis == Axis.vertical) {
+        offset = node.offset;
+
+        return;
+      }
+
+      node.visitChildren(visit);
+    }
+
+    final content = _content.currentContext?.findRenderObject();
+    if (content != null) visit(content);
+
+    final position = offset;
+    if (position is! ScrollPosition ||
+        !position.hasContentDimensions ||
+        !position.hasPixels) {
+      return null;
+    }
+
+    return (
+      hasMoreBelow: position.extentAfter > 1,
+      isScrolled: position.extentBefore > 0,
+    );
+  }
+
   void _scrollToBottom() {
     final position = _position;
 
@@ -177,13 +213,44 @@ class _ScrollHintState extends State<ScrollHint> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Stack(
+    children: [
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: _onMetrics,
+        child: NotificationListener<ScrollNotification>(
+          onNotification: _onNotification,
+          child: KeyedSubtree(key: _content, child: widget.child),
+        ),
+      ),
+      Positioned.fill(
+        child: LayoutBuilder(
+          builder: (context, _) {
+            final first = _hasMetrics ? null : _readExtents();
+
+            return _overlay(
+              context,
+              hasMoreBelow: first?.hasMoreBelow ?? _hasMoreBelow,
+              isScrolled: first?.isScrolled ?? _isScrolled,
+              animate: first == null && _animate,
+            );
+          },
+        ),
+      ),
+    ],
+  );
+
+  Widget _overlay(
+    BuildContext context, {
+    required bool hasMoreBelow,
+    required bool isScrolled,
+    required bool animate,
+  }) {
     final colors = BitcrColors.of(context);
     final background = widget.backgroundColor ?? colors.elevation50;
     final viewport = _viewport;
     final inset = viewport.bottom > 0 ? 0.0 : widget.bottom;
     final band = inset + ScrollHint._arrowBand;
-    final duration = _animate ? ScrollHint.duration : Duration.zero;
+    final duration = animate ? ScrollHint.duration : Duration.zero;
 
     Widget fade({required bool visible, required Widget child}) =>
         IgnorePointer(
@@ -196,13 +263,6 @@ class _ScrollHintState extends State<ScrollHint> {
 
     return Stack(
       children: [
-        NotificationListener<ScrollMetricsNotification>(
-          onNotification: _onMetrics,
-          child: NotificationListener<ScrollNotification>(
-            onNotification: _onNotification,
-            child: widget.child,
-          ),
-        ),
         if (widget.showTopFade)
           Positioned(
             left: viewport.left,
@@ -210,7 +270,7 @@ class _ScrollHintState extends State<ScrollHint> {
             top: viewport.top,
             height: ScrollHint.topFadeHeight,
             child: fade(
-              visible: _isScrolled,
+              visible: isScrolled,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -228,7 +288,7 @@ class _ScrollHintState extends State<ScrollHint> {
           bottom: viewport.bottom,
           height: band + ScrollHint.fadeHeight,
           child: fade(
-            visible: _hasMoreBelow,
+            visible: hasMoreBelow,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -255,9 +315,9 @@ class _ScrollHintState extends State<ScrollHint> {
           bottom: viewport.bottom + inset + 6,
           child: Center(
             child: IgnorePointer(
-              ignoring: !_hasMoreBelow,
+              ignoring: !hasMoreBelow,
               child: AnimatedOpacity(
-                opacity: _hasMoreBelow ? 1 : 0,
+                opacity: hasMoreBelow ? 1 : 0,
                 duration: duration,
                 child: Semantics(
                   button: true,
