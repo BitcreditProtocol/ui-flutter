@@ -124,6 +124,38 @@ void main() {
     expect(painted(), everyElement(0));
   });
 
+  // eBill tab pages are built fresh on every switch; the hint only learnt
+  // about the overflow from the scroll notice after the first frame, so it
+  // came on one frame late and the page's bottom flickered (E-Bill-frontend#2647)
+  group('the first frame', () {
+    Future<void> pumpOnce(WidgetTester tester, int lines) => tester.pumpWidget(
+      MaterialApp(
+        theme: BitcrTheme.light,
+        home: Scaffold(
+          body: ScrollHint(
+            child: ListView(
+              children: [for (var i = 0; i < lines; i++) Text('line $i')],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('already shows the hint over content that overflows', (
+      tester,
+    ) async {
+      await pumpOnce(tester, 60);
+
+      expect(_arrowOpacity(tester), 1);
+    });
+
+    testWidgets('shows no hint over content that fits', (tester) async {
+      await pumpOnce(tester, 2);
+
+      expect(_arrowOpacity(tester), 0);
+    });
+  });
+
   testWidgets('the arrow shows while there is more below', (tester) async {
     await _pump(tester);
 
